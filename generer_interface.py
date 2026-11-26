@@ -1,5 +1,5 @@
 """
-Génère l'interface locale (interface.html) à partir de indicateurs.json.
+Génère l'interface locale (index.html) à partir de indicateurs.json.
 
 Les données sont intégrées directement dans la page : elle s'ouvre par un
 double-clic dans le navigateur, sans serveur ni connexion internet.
@@ -14,7 +14,7 @@ DOSSIER = Path(__file__).parent
 FICHIER_DONNEES = DOSSIER / "indicateurs.json"
 FICHIER_DATASET = DOSSIER / "dataset_hebdomadaire.json"
 FICHIER_GABARIT =DOSSIER / "interface_template.html"
-FICHIER_SORTIE = DOSSIER / "interface.html"
+FICHIER_SORTIE = DOSSIER / "index.html"
 MARQUEUR = "/*__DONNEES__*/null"
 
 
