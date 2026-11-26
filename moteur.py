@@ -31,8 +31,8 @@ COEF_B_R = 0.3
 COEF_C_D = 0.3
 
 # --- Indice F : fréquence et régularité de connexion ---
-SESSIONS_PAR_SEMAINE = 3          # objectif hebdomadaire
-DUREE_SESSION_CIBLE_SEC = 20 * 60  # une session "complète" dure au moins 20 min
+SESSIONS_PAR_SEMAINE = 1         # objectif hebdomadaire
+DUREE_SESSION_CIBLE_SEC = 10 * 60 # une session "complète" dure au moins 10 min
 # Une session plus courte compte au prorata (10 min = 0,5 session).
 
 # --- Indice R : taux d'activité ---
