@@ -4,10 +4,13 @@ Moteur de calcul de l'indicateur de décrochage scolaire.
 Entrée  : modele_donnees_moteur.json  (modèle de données commun)
 Sortie  : indicateurs.json             (indices F, R, D et indicateur par étudiant)
 
-Convention : tous les indices sont exprimés en "pourcentage de décrochage"
-(0 % = étudiant assidu, 100 % = décrochage total), comme l'indicateur final :
+Convention :
+- les indices F, R et D sont des scores d'ASSIDUITÉ
+  (0 % = aucune assiduité, 100 % = objectif pleinement atteint) ;
+- l'indicateur final est un pourcentage de DÉCROCHAGE
+  (0 % = étudiant assidu, 100 % = décrochage total), d'où l'inversion :
 
-    Indicateur = (a*F + b*R + c*D) / (a + b + c)
+    Indicateur = (a*(100-F) + b*(100-R) + c*(100-D)) / (a + b + c)
 """
 import json
 import math
@@ -85,9 +88,9 @@ def niveau(pourcentage: float) -> dict:
             return {"niveau": num, "libelle": libelle}
 
 
-def decrochage(assiduite: float) -> float:
-    """Convertit un score d'assiduité (0..1) en pourcentage de décrochage."""
-    return round(100 * (1 - assiduite), 1)
+def assiduite_pct(assiduite: float) -> float:
+    """Convertit un score d'assiduité (0..1) en pourcentage (100 % = assidu)."""
+    return round(100 * assiduite, 1)
 
 
 # ==============================================================================
@@ -152,7 +155,7 @@ def indice_F(sessions: list, semaines: list) -> dict:
     durees = [s["duree_sec"] for s in sessions]
 
     return {
-        "valeur": decrochage(assiduite),
+        "valeur": assiduite_pct(assiduite),
         "details": {
             "nb_sessions": len(sessions),
             "nb_sessions_20min": sum(d >= DUREE_SESSION_CIBLE_SEC for d in durees),
@@ -233,7 +236,7 @@ def indice_R(etudiant: str, sessions: list, traces: list, data: dict) -> dict:
     assiduite = moyenne_ponderee(sous, POIDS_SOUS_INDICES_R)
 
     return {
-        "valeur": decrochage(assiduite),
+        "valeur": assiduite_pct(assiduite),
         "details": {
             "messages_recents_a_lire": len(a_lire),
             "messages_lus_dans_le_delai": lus,
@@ -268,7 +271,7 @@ def indice_D(traces: list, taille_classe: int) -> dict:
     assiduite = min(len(interlocuteurs) / seuil, 1.0)
 
     return {
-        "valeur": decrochage(assiduite),
+        "valeur": assiduite_pct(assiduite),
         "details": {
             "nb_interlocuteurs": len(interlocuteurs),
             "seuil_attendu": seuil,
@@ -296,7 +299,8 @@ def calculer(modele: dict) -> dict:
         D = indice_D(traces, taille_classe)
 
         valeur = round(
-            (COEF_A_F * F["valeur"] + COEF_B_R * R["valeur"] + COEF_C_D * D["valeur"]) / total_coef, 1
+            (COEF_A_F * (100 - F["valeur"]) + COEF_B_R * (100 - R["valeur"])
+             + COEF_C_D * (100 - D["valeur"])) / total_coef, 1
         )
         resultats.append({
             "utilisateur": nom,
@@ -321,7 +325,8 @@ def calculer(modele: dict) -> dict:
             "periode": modele["metadata"]["periode"],
             "nb_semaines": len(data["semaines"]),
             "taille_classe": taille_classe,
-            "formule": "(a*F + b*R + c*D) / (a+b+c)",
+            "formule": "(a*(100-F) + b*(100-R) + c*(100-D)) / (a+b+c)",
+            "sens_indices": "assiduité : 100 % = objectif atteint, 0 % = aucune assiduité",
             "parametres": {
                 "coefficients": {"a_F": COEF_A_F, "b_R": COEF_B_R, "c_D": COEF_C_D},
                 "F": {"sessions_par_semaine": SESSIONS_PAR_SEMAINE,

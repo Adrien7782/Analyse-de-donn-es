@@ -4,24 +4,31 @@ Ce document décrit les règles appliquées par le moteur (`moteur.py`) pour cal
 
 ## 1. Indicateur final
 
-L'indicateur est un pourcentage de décrochage : **0 % = étudiant assidu**, **100 % = décrochage total**.
+L'indicateur est un pourcentage de **décrochage** : **0 % = étudiant assidu**, **100 % = décrochage total**.
 
-Il combine trois indices, exprimés sur la même échelle de 0 à 100 % :
+Il combine trois indices exprimés en pourcentage d'**assiduité** : **100 % = objectif pleinement atteint**, **0 % = aucune assiduité**. Comme les indices et l'indicateur sont orientés en sens inverse, chaque indice est inversé (100 − indice) dans la formule :
 
 ```
-Indicateur = (a × F + b × R + c × D) / (a + b + c)
+Indicateur = (a × (100 − F) + b × (100 − R) + c × (100 − D)) / (a + b + c)
+```
+
+Exemple avec l'étudiant `shernu` (F = 15,0 %, R = 3,2 %, D = 0,0 %) :
+
+```
+(0,4 × (100 − 15,0) + 0,3 × (100 − 3,2) + 0,3 × (100 − 0,0)) / 1,0
+= 34,0 + 29,0 + 30,0 = 93,0 %  → Décrochage total
 ```
 
 | Coefficient | Indice | Valeur | Justification |
 |---|---|---|---|
-| **a** | F — Fréquence et régularité de connexion | **0,4** | Indice le plus discriminant : il varie de 14 % à 97 % selon les étudiants |
+| **a** | F — Fréquence et régularité de connexion | **0,4** | Indice le plus discriminant : il varie de 2,7 % à 85,8 % selon les étudiants |
 | **b** | R — Taux d'activité | **0,3** | |
 | **c** | D — Pluralité des interlocuteurs | **0,3** | |
 
-Chaque indice part d'un score d'assiduité compris entre 0 et 1, puis est converti en pourcentage de décrochage :
+Chaque indice est un score d'assiduité compris entre 0 et 1, exprimé en pourcentage :
 
 ```
-Indice (%) = 100 × (1 − score d'assiduité)
+Indice (%) = 100 × score d'assiduité
 ```
 
 ### Niveaux d'interprétation
@@ -120,12 +127,12 @@ Notre classe compte **17 étudiants** : le seuil appliqué est donc **5 interloc
 
 ## 6. Résultats obtenus avec ces règles
 
-| Indice | Moyenne de la classe |
+| Indice (assiduité) | Moyenne de la classe |
 |---|---|
-| F | 55,5 % |
-| R | 69,4 % |
-| D | 28,2 % |
-| **Indicateur** | **51,5 %** |
+| F | 44,5 % |
+| R | 30,6 % |
+| D | 71,8 % |
+| **Indicateur de décrochage** | **51,5 %** |
 
 | Niveau | Nombre d'étudiants |
 |---|---|

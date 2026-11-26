@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "genere_le": "2026-11-26T16:06:28",
+    "genere_le": "2026-11-26T16:47:33",
     "source": "modele_donnees_moteur.json",
     "periode": {
       "debut": "2009-02-12T11:33:55",
@@ -8,7 +8,8 @@
     },
     "nb_semaines": 14,
     "taille_classe": 17,
-    "formule": "(a*F + b*R + c*D) / (a+b+c)",
+    "formule": "(a*(100-F) + b*(100-R) + c*(100-D)) / (a+b+c)",
+    "sens_indices": "assiduité : 100 % = objectif atteint, 0 % = aucune assiduité",
     "parametres": {
       "coefficients": {
         "a_F": 0.4,
@@ -74,9 +75,9 @@
   "synthese": {
     "indicateur_moyen": 51.5,
     "moyennes_indices": {
-      "F": 55.5,
-      "R": 69.4,
-      "D": 28.2
+      "F": 44.5,
+      "R": 30.6,
+      "D": 71.8
     },
     "repartition_par_niveau": {
       "Pas de décrochage, élève sérieux": 1,
@@ -94,7 +95,7 @@
       "libelle": "Décrochage total",
       "indices": {
         "F": {
-          "valeur": 85.0,
+          "valeur": 15.0,
           "details": {
             "nb_sessions": 17,
             "nb_sessions_20min": 4,
@@ -179,7 +180,7 @@
           }
         },
         "R": {
-          "valeur": 96.8,
+          "valeur": 3.2,
           "details": {
             "messages_recents_a_lire": 708,
             "messages_lus_dans_le_delai": 45,
@@ -193,7 +194,7 @@
           }
         },
         "D": {
-          "valeur": 100.0,
+          "valeur": 0.0,
           "details": {
             "nb_interlocuteurs": 0,
             "seuil_attendu": 5,
@@ -211,7 +212,7 @@
       "libelle": "Décrochage total",
       "indices": {
         "F": {
-          "valeur": 97.3,
+          "valeur": 2.7,
           "details": {
             "nb_sessions": 9,
             "nb_sessions_20min": 0,
@@ -296,7 +297,7 @@
           }
         },
         "R": {
-          "valeur": 96.5,
+          "valeur": 3.5,
           "details": {
             "messages_recents_a_lire": 256,
             "messages_lus_dans_le_delai": 9,
@@ -310,7 +311,7 @@
           }
         },
         "D": {
-          "valeur": 80.0,
+          "valeur": 20.0,
           "details": {
             "nb_interlocuteurs": 1,
             "seuil_attendu": 5,
@@ -330,7 +331,7 @@
       "libelle": "Décrochage total",
       "indices": {
         "F": {
-          "valeur": 85.8,
+          "valeur": 14.2,
           "details": {
             "nb_sessions": 36,
             "nb_sessions_20min": 3,
@@ -415,7 +416,7 @@
           }
         },
         "R": {
-          "valeur": 78.9,
+          "valeur": 21.1,
           "details": {
             "messages_recents_a_lire": 318,
             "messages_lus_dans_le_delai": 67,
@@ -429,7 +430,7 @@
           }
         },
         "D": {
-          "valeur": 80.0,
+          "valeur": 20.0,
           "details": {
             "nb_interlocuteurs": 1,
             "seuil_attendu": 5,
@@ -449,7 +450,7 @@
       "libelle": "Décrochage imminent",
       "indices": {
         "F": {
-          "valeur": 79.6,
+          "valeur": 20.4,
           "details": {
             "nb_sessions": 45,
             "nb_sessions_20min": 5,
@@ -534,7 +535,7 @@
           }
         },
         "R": {
-          "valeur": 89.1,
+          "valeur": 10.9,
           "details": {
             "messages_recents_a_lire": 1057,
             "messages_lus_dans_le_delai": 55,
@@ -548,7 +549,7 @@
           }
         },
         "D": {
-          "valeur": 40.0,
+          "valeur": 60.0,
           "details": {
             "nb_interlocuteurs": 3,
             "seuil_attendu": 5,
@@ -570,7 +571,7 @@
       "libelle": "Décrochage imminent",
       "indices": {
         "F": {
-          "valeur": 80.4,
+          "valeur": 19.6,
           "details": {
             "nb_sessions": 36,
             "nb_sessions_20min": 3,
@@ -655,7 +656,7 @@
           }
         },
         "R": {
-          "valeur": 84.0,
+          "valeur": 16.0,
           "details": {
             "messages_recents_a_lire": 638,
             "messages_lus_dans_le_delai": 45,
@@ -669,7 +670,7 @@
           }
         },
         "D": {
-          "valeur": 40.0,
+          "valeur": 60.0,
           "details": {
             "nb_interlocuteurs": 3,
             "seuil_attendu": 5,
@@ -691,7 +692,7 @@
       "libelle": "Décrochage imminent",
       "indices": {
         "F": {
-          "valeur": 78.3,
+          "valeur": 21.7,
           "details": {
             "nb_sessions": 26,
             "nb_sessions_20min": 3,
@@ -776,7 +777,7 @@
           }
         },
         "R": {
-          "valeur": 76.5,
+          "valeur": 23.5,
           "details": {
             "messages_recents_a_lire": 191,
             "messages_lus_dans_le_delai": 42,
@@ -790,7 +791,7 @@
           }
         },
         "D": {
-          "valeur": 40.0,
+          "valeur": 60.0,
           "details": {
             "nb_interlocuteurs": 3,
             "seuil_attendu": 5,
@@ -812,7 +813,7 @@
       "libelle": "Décrochage imminent",
       "indices": {
         "F": {
-          "valeur": 63.6,
+          "valeur": 36.4,
           "details": {
             "nb_sessions": 42,
             "nb_sessions_20min": 5,
@@ -897,7 +898,7 @@
           }
         },
         "R": {
-          "valeur": 84.0,
+          "valeur": 16.0,
           "details": {
             "messages_recents_a_lire": 940,
             "messages_lus_dans_le_delai": 228,
@@ -911,7 +912,7 @@
           }
         },
         "D": {
-          "valeur": 40.0,
+          "valeur": 60.0,
           "details": {
             "nb_interlocuteurs": 3,
             "seuil_attendu": 5,
@@ -933,7 +934,7 @@
       "libelle": "Décrochage menaçant",
       "indices": {
         "F": {
-          "valeur": 59.7,
+          "valeur": 40.3,
           "details": {
             "nb_sessions": 48,
             "nb_sessions_20min": 9,
@@ -1018,7 +1019,7 @@
           }
         },
         "R": {
-          "valeur": 75.3,
+          "valeur": 24.7,
           "details": {
             "messages_recents_a_lire": 1585,
             "messages_lus_dans_le_delai": 316,
@@ -1032,7 +1033,7 @@
           }
         },
         "D": {
-          "valeur": 20.0,
+          "valeur": 80.0,
           "details": {
             "nb_interlocuteurs": 4,
             "seuil_attendu": 5,
@@ -1055,7 +1056,7 @@
       "libelle": "Décrochage menaçant",
       "indices": {
         "F": {
-          "valeur": 59.6,
+          "valeur": 40.4,
           "details": {
             "nb_sessions": 77,
             "nb_sessions_20min": 20,
@@ -1140,7 +1141,7 @@
           }
         },
         "R": {
-          "valeur": 61.8,
+          "valeur": 38.2,
           "details": {
             "messages_recents_a_lire": 614,
             "messages_lus_dans_le_delai": 255,
@@ -1154,7 +1155,7 @@
           }
         },
         "D": {
-          "valeur": 20.0,
+          "valeur": 80.0,
           "details": {
             "nb_interlocuteurs": 4,
             "seuil_attendu": 5,
@@ -1177,7 +1178,7 @@
       "libelle": "Décrochage menaçant",
       "indices": {
         "F": {
-          "valeur": 34.2,
+          "valeur": 65.8,
           "details": {
             "nb_sessions": 205,
             "nb_sessions_20min": 36,
@@ -1262,7 +1263,7 @@
           }
         },
         "R": {
-          "valeur": 73.1,
+          "valeur": 26.9,
           "details": {
             "messages_recents_a_lire": 1397,
             "messages_lus_dans_le_delai": 242,
@@ -1276,7 +1277,7 @@
           }
         },
         "D": {
-          "valeur": 20.0,
+          "valeur": 80.0,
           "details": {
             "nb_interlocuteurs": 4,
             "seuil_attendu": 5,
@@ -1299,7 +1300,7 @@
       "libelle": "Décrochage menaçant",
       "indices": {
         "F": {
-          "valeur": 45.1,
+          "valeur": 54.9,
           "details": {
             "nb_sessions": 195,
             "nb_sessions_20min": 22,
@@ -1384,7 +1385,7 @@
           }
         },
         "R": {
-          "valeur": 75.6,
+          "valeur": 24.4,
           "details": {
             "messages_recents_a_lire": 1518,
             "messages_lus_dans_le_delai": 354,
@@ -1398,7 +1399,7 @@
           }
         },
         "D": {
-          "valeur": 0.0,
+          "valeur": 100.0,
           "details": {
             "nb_interlocuteurs": 5,
             "seuil_attendu": 5,
@@ -1422,7 +1423,7 @@
       "libelle": "Perte d'assiduité",
       "indices": {
         "F": {
-          "valeur": 50.8,
+          "valeur": 49.2,
           "details": {
             "nb_sessions": 160,
             "nb_sessions_20min": 24,
@@ -1507,7 +1508,7 @@
           }
         },
         "R": {
-          "valeur": 54.7,
+          "valeur": 45.3,
           "details": {
             "messages_recents_a_lire": 1771,
             "messages_lus_dans_le_delai": 718,
@@ -1521,7 +1522,7 @@
           }
         },
         "D": {
-          "valeur": 0.0,
+          "valeur": 100.0,
           "details": {
             "nb_interlocuteurs": 7,
             "seuil_attendu": 5,
@@ -1547,7 +1548,7 @@
       "libelle": "Perte d'assiduité",
       "indices": {
         "F": {
-          "valeur": 41.1,
+          "valeur": 58.9,
           "details": {
             "nb_sessions": 166,
             "nb_sessions_20min": 36,
@@ -1632,7 +1633,7 @@
           }
         },
         "R": {
-          "valeur": 60.3,
+          "valeur": 39.7,
           "details": {
             "messages_recents_a_lire": 462,
             "messages_lus_dans_le_delai": 248,
@@ -1646,7 +1647,7 @@
           }
         },
         "D": {
-          "valeur": 0.0,
+          "valeur": 100.0,
           "details": {
             "nb_interlocuteurs": 5,
             "seuil_attendu": 5,
@@ -1670,7 +1671,7 @@
       "libelle": "Perte d'assiduité",
       "indices": {
         "F": {
-          "valeur": 23.3,
+          "valeur": 76.7,
           "details": {
             "nb_sessions": 312,
             "nb_sessions_20min": 75,
@@ -1755,7 +1756,7 @@
           }
         },
         "R": {
-          "valeur": 51.8,
+          "valeur": 48.2,
           "details": {
             "messages_recents_a_lire": 1477,
             "messages_lus_dans_le_delai": 1055,
@@ -1769,7 +1770,7 @@
           }
         },
         "D": {
-          "valeur": 0.0,
+          "valeur": 100.0,
           "details": {
             "nb_interlocuteurs": 5,
             "seuil_attendu": 5,
@@ -1793,7 +1794,7 @@
       "libelle": "Perte d'assiduité",
       "indices": {
         "F": {
-          "valeur": 22.5,
+          "valeur": 77.5,
           "details": {
             "nb_sessions": 317,
             "nb_sessions_20min": 73,
@@ -1878,7 +1879,7 @@
           }
         },
         "R": {
-          "valeur": 45.6,
+          "valeur": 54.4,
           "details": {
             "messages_recents_a_lire": 1484,
             "messages_lus_dans_le_delai": 1138,
@@ -1892,7 +1893,7 @@
           }
         },
         "D": {
-          "valeur": 0.0,
+          "valeur": 100.0,
           "details": {
             "nb_interlocuteurs": 5,
             "seuil_attendu": 5,
@@ -1916,7 +1917,7 @@
       "libelle": "Perte d'assiduité",
       "indices": {
         "F": {
-          "valeur": 23.1,
+          "valeur": 76.9,
           "details": {
             "nb_sessions": 353,
             "nb_sessions_20min": 77,
@@ -2001,7 +2002,7 @@
           }
         },
         "R": {
-          "valeur": 44.4,
+          "valeur": 55.6,
           "details": {
             "messages_recents_a_lire": 1426,
             "messages_lus_dans_le_delai": 1145,
@@ -2015,7 +2016,7 @@
           }
         },
         "D": {
-          "valeur": 0.0,
+          "valeur": 100.0,
           "details": {
             "nb_interlocuteurs": 5,
             "seuil_attendu": 5,
@@ -2039,7 +2040,7 @@
       "libelle": "Pas de décrochage, élève sérieux",
       "indices": {
         "F": {
-          "valeur": 14.2,
+          "valeur": 85.8,
           "details": {
             "nb_sessions": 516,
             "nb_sessions_20min": 60,
@@ -2124,7 +2125,7 @@
           }
         },
         "R": {
-          "valeur": 31.4,
+          "valeur": 68.6,
           "details": {
             "messages_recents_a_lire": 1373,
             "messages_lus_dans_le_delai": 1115,
@@ -2138,7 +2139,7 @@
           }
         },
         "D": {
-          "valeur": 0.0,
+          "valeur": 100.0,
           "details": {
             "nb_interlocuteurs": 6,
             "seuil_attendu": 5,

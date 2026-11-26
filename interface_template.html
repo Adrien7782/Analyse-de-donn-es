@@ -208,7 +208,8 @@ function vueClasse() {
     <div class="entete">
       <h1>Suivi du décrochage scolaire</h1>
       <div class="sous-titre">${nb} étudiants · du ${dateFr(m.periode.debut)} au ${dateFr(m.periode.fin)} (${m.nb_semaines} semaines) ·
-        indicateur = (${fmt(INDICES[0].coef)}·F + ${fmt(INDICES[1].coef)}·R + ${fmt(INDICES[2].coef)}·D) / ${fmt(SOMME_COEF)}</div>
+        indicateur = (${fmt(INDICES[0].coef)}·(100−F) + ${fmt(INDICES[1].coef)}·(100−R) + ${fmt(INDICES[2].coef)}·(100−D)) / ${fmt(SOMME_COEF)} ·
+        F, R, D = scores d'assiduité (100 % = objectif atteint)</div>
     </div>
 
     <div class="tuiles">
@@ -222,7 +223,7 @@ function vueClasse() {
         <div class="valeur">${serieux} <span class="detail">/ ${nb}</span></div>
         <div class="detail">indicateur &lt; 20 %</div></div>
       ${INDICES.map(i => `
-      <div class="tuile"><div class="etiquette">Moyenne indice ${i.cle} · ${i.court}</div>
+      <div class="tuile"><div class="etiquette">Assiduité moyenne ${i.cle} · ${i.court}</div>
         <div class="valeur">${pct(s.moyennes_indices[i.cle])}</div>
         <div class="detail">coefficient ${fmt(i.coef)}</div></div>`).join("")}
     </div>
@@ -376,7 +377,7 @@ function vueEtudiant(nom) {
   if (!e) { $app.innerHTML = `<a class="retour" href="#/">← Retour à la classe</a><p>Étudiant « ${esc(nom)} » introuvable.</p>`; return; }
   const F = e.indices.F, R = e.indices.R, D = e.indices.D, p = DONNEES.metadata.parametres;
   const moy = DONNEES.synthese.moyennes_indices;
-  const contrib = INDICES.map(i => ({ ...i, valeur: e.indices[i.cle].valeur, pts: i.coef * e.indices[i.cle].valeur / SOMME_COEF }));
+  const contrib = INDICES.map(i => ({ ...i, valeur: e.indices[i.cle].valeur, pts: i.coef * (100 - e.indices[i.cle].valeur) / SOMME_COEF }));
 
   $app.innerHTML = `
     <a class="retour" href="#/">← Retour à la classe</a>
@@ -395,13 +396,13 @@ function vueEtudiant(nom) {
     <section class="carte">
       <h2>Calcul de l'indicateur</h2>
       <div class="formule">
-        (${contrib.map(c => `${fmt(c.coef)} × ${fmt(c.valeur)}`).join(" + ")}) / ${fmt(SOMME_COEF)}
+        (${contrib.map(c => `${fmt(c.coef)} × (100 − ${fmt(c.valeur)})`).join(" + ")}) / ${fmt(SOMME_COEF)}
         = ${contrib.map(c => fmt(c.pts)).join(" + ")} = <b>${pct(e.indicateur_decrochage)}</b>
       </div>
       <div class="legende">${INDICES.map(i => `<span><i style="background:var(--serie-${i.cle})"></i>${i.cle} · ${i.court}</span>`).join("")}</div>
       <div id="graph-contrib"></div>
       <table style="margin-top:8px">
-        <thead><tr><th>Indice</th><th class="num">Valeur</th><th class="num">Moyenne classe</th><th class="num">Coefficient</th><th class="num">Contribution</th></tr></thead>
+        <thead><tr><th>Indice</th><th class="num">Assiduité</th><th class="num">Moyenne classe</th><th class="num">Coefficient</th><th class="num">Contribution au décrochage</th></tr></thead>
         <tbody>${contrib.map(c => `<tr style="cursor:default"><td>${c.cle} · ${c.nom}</td><td class="num">${pct(c.valeur)}</td>
           <td class="num">${pct(moy[c.cle])}</td><td class="num">${fmt(c.coef)}</td><td class="num">${fmt(c.pts)} pts</td></tr>`).join("")}</tbody>
       </table>
@@ -409,7 +410,7 @@ function vueEtudiant(nom) {
 
     <section class="carte">
       <h2>Comparaison avec la classe</h2>
-      <p class="note">Barre : valeur de l'étudiant · repère noir : moyenne de la classe. Plus la barre est courte, plus l'étudiant est assidu.</p>
+      <p class="note">Barre : valeur de l'étudiant · repère noir : moyenne de la classe. Plus la barre est longue, plus l'étudiant est assidu.</p>
       <div class="legende"><span><i class="repere"></i>Moyenne de la classe</span></div>
       <div id="graph-comparaison"></div>
     </section>
@@ -431,7 +432,7 @@ function vueEtudiant(nom) {
     <div class="grille-2" style="margin-top:16px">
       <section class="carte">
         <h2>R · Taux d'activité — ${pct(R.valeur)}</h2>
-        <p class="note">Moyenne de deux taux. R = 100 % − moyenne des taux.</p>
+        <p class="note">R = moyenne des deux taux ci-dessous.</p>
         ${jauge("Lecture des messages récents (≤ " + p.R.delai_lecture_jours + " jours)", R.details.pct_lecture,
           `${R.details.messages_lus_dans_le_delai} lus sur ${R.details.messages_recents_a_lire} messages à lire`)}
         ${jauge("Réponse aux sollicitations", R.details.pct_reponses_sollicitations,
@@ -481,7 +482,7 @@ function dessinerContributions(conteneur, contrib, e) {
     const g = el("g", {}, s);
     if (largeur > 0) el("path", { d: derniere ? barreH(x0, 0, largeur, h) : `M${x0},0h${largeur}v${h}h${-largeur}Z`, fill: `var(--serie-${c.cle})` }, g);
     el("rect", { x: x0, y: 0, width: Math.max(w, 4), height: h, fill: "transparent" }, g);
-    infobulle(g, `<b>${c.cle} · ${esc(c.nom)}</b><br>${pct(c.valeur)} × ${fmt(c.coef)} / ${fmt(SOMME_COEF)} = ${fmt(c.pts)} pts`);
+    infobulle(g, `<b>${c.cle} · ${esc(c.nom)}</b><br>(100 − ${fmt(c.valeur)}) × ${fmt(c.coef)} / ${fmt(SOMME_COEF)} = ${fmt(c.pts)} pts de décrochage`);
   });
 }
 
@@ -504,7 +505,7 @@ function dessinerComparaison(conteneur, e, moy) {
     el("text", { x: xEtiq, y: y + h / 2 + 4, class: "fort" }, s).textContent = pct(v);
     const zone = el("rect", { x: 0, y: y - ecart / 2, width: W, height: h + ecart, fill: "transparent" }, s);
     const diff = v - m;
-    infobulle(zone, `<b>${ind.cle} · ${esc(ind.nom)}</b><br>Étudiant : ${pct(v)}<br>Moyenne classe : ${pct(m)}<br>${diff <= 0 ? "Meilleur" : "Moins bon"} que la moyenne de ${fmt(Math.abs(diff))} pts`);
+    infobulle(zone, `<b>${ind.cle} · ${esc(ind.nom)}</b><br>Étudiant : ${pct(v)}<br>Moyenne classe : ${pct(m)}<br>${diff >= 0 ? "Meilleur" : "Moins bon"} que la moyenne de ${fmt(Math.abs(diff))} pts`);
   });
 }
 
