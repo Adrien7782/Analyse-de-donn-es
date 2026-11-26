@@ -74,11 +74,6 @@
   .niveau i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
 
   /* Tableau des étudiants */
-  .outils { display: flex; gap: 12px; align-items: center; margin: 8px 0 10px; flex-wrap: wrap; }
-  input[type=search] {
-    font: inherit; padding: 6px 10px; border-radius: 8px; width: 240px;
-    border: 1px solid var(--border); background: var(--page); color: var(--text-primary);
-  }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); }
   th { color: var(--text-secondary); font-weight: 500; font-size: 12.5px; cursor: pointer; user-select: none; white-space: nowrap; }
@@ -87,11 +82,17 @@
   tbody tr { cursor: pointer; }
   tbody tr:hover { background: var(--hover); }
   tbody tr:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+
+  /* Légende */
+  .outils { display: flex; gap: 12px; align-items: center; margin: 8px 0 10px; flex-wrap: wrap; }
+  input[type=search] {
+    font: inherit; padding: 6px 10px; border-radius: 8px; width: 240px;
+    border: 1px solid var(--border); background: var(--page); color: var(--text-primary);
+  }
   .barre-cell { display: flex; align-items: center; gap: 10px; min-width: 200px; }
   .barre-cell svg { flex: 1; height: 12px; }
   .barre-cell span { width: 48px; text-align: right; }
 
-  /* Légende */
   .legende { display: flex; gap: 16px; flex-wrap: wrap; color: var(--text-secondary); font-size: 12.5px; margin: 6px 0 4px; }
   .legende span { display: inline-flex; align-items: center; gap: 6px; }
   .legende i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
@@ -240,13 +241,6 @@ function vueClasse() {
     </div>
 
     <section class="carte">
-      <h2>Indices F, R et D par étudiant</h2>
-      <p class="note">Décomposition de chaque indicateur : chaque segment est la contribution pondérée d'un indice (coefficient × valeur / ${fmt(SOMME_COEF)}). La longueur totale est l'indicateur.</p>
-      <div class="legende">${INDICES.map(i => `<span><i style="background:var(--serie-${i.cle})"></i>${i.cle} · ${i.court}</span>`).join("")}</div>
-      <div id="graph-decomposition"></div>
-    </section>
-
-    <section class="carte">
       <h2>Liste des étudiants</h2>
       <div class="outils">
         <input type="search" id="recherche" placeholder="Rechercher un étudiant…" value="${esc(recherche)}" aria-label="Rechercher un étudiant">
@@ -268,7 +262,6 @@ function vueClasse() {
 
   dessinerRepartition(document.getElementById("graph-repartition"));
   dessinerPositions(document.getElementById("graph-positions"));
-  dessinerDecomposition(document.getElementById("graph-decomposition"));
   remplirTableau();
 
   document.getElementById("recherche").addEventListener("input", (ev) => { recherche = ev.target.value; remplirTableau(); });
@@ -372,38 +365,6 @@ function dessinerPositions(conteneur) {
     el("circle", { cx: px, cy, r: r + 5, fill: "transparent" }, a); // zone de survol élargie
     el("circle", { cx: px, cy, r, fill: couleurNiveau(e.niveau), stroke: "var(--surface-1)", "stroke-width": 2 }, a);
     infobulle(a, `<b>${esc(e.utilisateur)}</b> · ${pct(e.indicateur_decrochage)}<br>${esc(e.libelle)}<br>F ${pct(e.indices.F.valeur)} · R ${pct(e.indices.R.valeur)} · D ${pct(e.indices.D.valeur)}`);
-  });
-}
-
-function dessinerDecomposition(conteneur) {
-  const W = largeurDe(conteneur), hBarre = 16, ecart = 10, gauche = 130, droite = 56, haut = 4;
-  const liste = [...ETUDIANTS].sort((a, b) => b.indicateur_decrochage - a.indicateur_decrochage);
-  const H = haut + liste.length * (hBarre + ecart) + 22;
-  const s = svg(conteneur, W, H);
-  const lw = W - gauche - droite;
-  const x = v => gauche + (v / 100) * lw;
-  [0, 20, 40, 60, 80, 100].forEach(v => {
-    el("line", { x1: x(v), x2: x(v), y1: 0, y2: H - 20, stroke: v === 0 ? "var(--axis)" : "var(--grid)" }, s);
-    el("text", { x: x(v), y: H - 6, "text-anchor": "middle" }, s).textContent = v + " %";
-  });
-  liste.forEach((e, i) => {
-    const y = haut + i * (hBarre + ecart);
-    const a = el("a", { href: lienEtudiant(e.utilisateur), class: "cliquable" }, s);
-    el("text", { x: gauche - 8, y: y + hBarre / 2 + 4, "text-anchor": "end", class: "fort" }, a).textContent = e.utilisateur;
-    let cumul = 0;
-    INDICES.forEach((ind, k) => {
-      const contrib = ind.coef * e.indices[ind.cle].valeur / SOMME_COEF;
-      const x0 = x(cumul), w = x(cumul + contrib) - x0;
-      cumul += contrib;
-      const derniere = k === INDICES.length - 1;
-      // 2px d'écart entre segments ; seule l'extrémité finale est arrondie
-      const largeur = Math.max(0, w - (derniere ? 0 : 2));
-      if (largeur > 0) el("path", { d: derniere ? barreH(x0, y, largeur, hBarre) : `M${x0},${y}h${largeur}v${hBarre}h${-largeur}Z`, fill: `var(--serie-${ind.cle})` }, a);
-    });
-    el("text", { x: x(cumul) + 6, y: y + hBarre / 2 + 4, class: "fort" }, a).textContent = pct(e.indicateur_decrochage);
-    const zone = el("rect", { x: 0, y: y - ecart / 2, width: W, height: hBarre + ecart, fill: "transparent" }, a);
-    infobulle(zone, `<b>${esc(e.utilisateur)}</b> · ${pct(e.indicateur_decrochage)}<br>` +
-      INDICES.map(ind => `${ind.cle} ${pct(e.indices[ind.cle].valeur)} × ${fmt(ind.coef)} → ${fmt(ind.coef * e.indices[ind.cle].valeur / SOMME_COEF)} pts`).join("<br>"));
   });
 }
 
@@ -538,7 +499,9 @@ function dessinerComparaison(conteneur, e, moy) {
     el("text", { x: gauche - 10, y: y + h / 2 + 4, "text-anchor": "end", class: "fort" }, s).textContent = `${ind.cle} · ${ind.court}`;
     el("path", { d: barreH(x(0), y, x(v) - x(0), h), fill: `var(--serie-${ind.cle})` }, s);
     el("line", { x1: x(m), x2: x(m), y1: y - 4, y2: y + h + 4, stroke: "var(--text-primary)", "stroke-width": 2 }, s);
-    el("text", { x: Math.max(x(v), x(m)) + 8, y: y + h / 2 + 4, class: "fort" }, s).textContent = pct(v);
+    // Étiquette au bout de la barre, décalée après le repère s'il la chevauche
+    const xEtiq = (x(m) > x(v) - 2 && x(m) < x(v) + 50) ? x(m) + 8 : x(v) + 6;
+    el("text", { x: xEtiq, y: y + h / 2 + 4, class: "fort" }, s).textContent = pct(v);
     const zone = el("rect", { x: 0, y: y - ecart / 2, width: W, height: h + ecart, fill: "transparent" }, s);
     const diff = v - m;
     infobulle(zone, `<b>${ind.cle} · ${esc(ind.nom)}</b><br>Étudiant : ${pct(v)}<br>Moyenne classe : ${pct(m)}<br>${diff <= 0 ? "Meilleur" : "Moins bon"} que la moyenne de ${fmt(Math.abs(diff))} pts`);
@@ -551,7 +514,9 @@ function dessinerSemaines(conteneur, semaines, objectif) {
   const max = Math.max(objectif + 1, ...semaines.map(w => w.sessions_equivalentes));
   const hp = H - bas - haut, y = v => haut + hp - (v / max) * hp;
   const bande = (W - gauche) / semaines.length, lb = Math.min(36, bande * 0.62);
-  for (let v = 0; v <= max; v += max > 8 ? 2 : 1) {
+  const brut = max / 5, puiss = Math.pow(10, Math.floor(Math.log10(brut)));
+  const pasY = [1, 2, 5, 10].map(m => m * puiss).find(p => p >= brut) || brut;
+  for (let v = 0; v <= max; v += pasY) {
     el("line", { x1: gauche, x2: W, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)" }, s);
     el("text", { x: gauche - 6, y: y(v) + 4, "text-anchor": "end" }, s).textContent = v;
   }
