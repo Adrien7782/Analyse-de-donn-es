@@ -12,6 +12,7 @@ Convention :
 
     Indicateur = (a*(100-F) + b*(100-R) + c*(100-D)) / (a + b + c)
 """
+import csv
 import json
 import math
 from collections import defaultdict
@@ -24,6 +25,8 @@ from pathlib import Path
 DOSSIER = Path(__file__).parent
 FICHIER_ENTREE = DOSSIER / "modele_donnees_moteur.json"
 FICHIER_SORTIE = DOSSIER / "indicateurs.json"
+FICHIER_DATASET = DOSSIER / "dataset_hebdomadaire.json"
+FICHIER_DATASET_CSV = DOSSIER / "dataset_hebdomadaire.csv"
 
 # Coefficients de la formule finale (normalisés : a+b+c n'a pas besoin de valoir 1)
 COEF_A_F = 0.4  # F est l'indice le plus discriminant
@@ -177,12 +180,14 @@ def indice_F(sessions: list, semaines: list) -> dict:
 # ==============================================================================
 # INDICE R : TAUX D'ACTIVITÉ
 # ==============================================================================
-def indice_R(etudiant: str, sessions: list, traces: list, data: dict) -> dict:
+def suivi_lectures(etudiant: str, traces: list, data: dict) -> list:
+    """
+    Liste des messages "à lire" par l'étudiant, avec pour chacun s'il a été lu
+    dans le délai : [(message, lu_dans_le_delai), ...].
+    Messages à lire : écrits par d'autres dans les forums que l'étudiant fréquente.
+    """
     messages, fils = data["messages"], data["fils"]
     delai = timedelta(days=DELAI_LECTURE_JOURS)
-
-    # 1) Lecture des messages récents -----------------------------------------
-    # Messages "à lire" : écrits par d'autres dans les forums que l'étudiant fréquente.
     forums = {t["cible"]["id_forum"] for t in traces if t["cible"]["id_forum"] is not None}
     a_lire = [m for m in messages.values() if m["id_forum"] in forums and m["auteur"] != etudiant]
 
@@ -199,11 +204,37 @@ def indice_R(etudiant: str, sessions: list, traces: list, data: dict) -> dict:
                 if m["ts"] <= t["ts"]:
                     lectures[m["id_msg"]].append(t["ts"])
 
-    lus = sum(
-        any(m["ts"] <= d <= m["ts"] + delai for d in lectures.get(m["id_msg"], []))
+    return [
+        (m, any(m["ts"] <= d <= m["ts"] + delai for d in lectures.get(m["id_msg"], [])))
         for m in a_lire
-    )
-    taux_lecture = lus / len(a_lire) if a_lire else None
+    ]
+
+
+def suivi_sollicitations(etudiant: str, traces: list, data: dict) -> list:
+    """
+    Liste des sollicitations reçues, avec pour chacune si l'étudiant y a répondu :
+    [(message, repondu), ...]. Pas de tag dans les données : l'étudiant est
+    sollicité quand quelqu'un répond directement à l'un de ses messages.
+    """
+    sollicitations = [
+        m for m in data["messages"].values() if m["auteur_parent"] == etudiant and m["auteur"] != etudiant
+    ]
+    reponses = [t for t in traces if t["type_action"] in TYPES_REPONSE]
+    return [
+        (m, any(
+            r["ts"] > m["ts"]
+            and (r["cible"]["id_parent"] == m["id_msg"] or r["cible"]["id_msg"] == m["id_msg"])
+            for r in reponses
+        ))
+        for m in sollicitations
+    ]
+
+
+def indice_R(etudiant: str, sessions: list, traces: list, data: dict) -> dict:
+    # 1) Lecture des messages récents -----------------------------------------
+    lectures = suivi_lectures(etudiant, traces, data)
+    a_lire, lus = len(lectures), sum(lu for _, lu in lectures)
+    taux_lecture = lus / a_lire if a_lire else None
 
     # 2) Questions posées par session -----------------------------------------
     nb_questions = sum(t["type_action"] in TYPES_QUESTION for t in traces)
@@ -212,20 +243,8 @@ def indice_R(etudiant: str, sessions: list, traces: list, data: dict) -> dict:
     )
 
     # 3) Réponses aux sollicitations ("tags") ---------------------------------
-    # Pas de tag dans les données : on considère qu'un étudiant est sollicité
-    # quand quelqu'un répond directement à l'un de ses messages.
-    sollicitations = [
-        m for m in messages.values() if m["auteur_parent"] == etudiant and m["auteur"] != etudiant
-    ]
-    reponses = [t for t in traces if t["type_action"] in TYPES_REPONSE]
-    repondues = sum(
-        any(
-            r["ts"] > m["ts"]
-            and (r["cible"]["id_parent"] == m["id_msg"] or r["cible"]["id_msg"] == m["id_msg"])
-            for r in reponses
-        )
-        for m in sollicitations
-    )
+    sollicitations = suivi_sollicitations(etudiant, traces, data)
+    repondues = sum(rep for _, rep in sollicitations)
     taux_reponses = repondues / len(sollicitations) if sollicitations else None
 
     sous = {
@@ -238,7 +257,7 @@ def indice_R(etudiant: str, sessions: list, traces: list, data: dict) -> dict:
     return {
         "valeur": assiduite_pct(assiduite),
         "details": {
-            "messages_recents_a_lire": len(a_lire),
+            "messages_recents_a_lire": a_lire,
             "messages_lus_dans_le_delai": lus,
             "pct_lecture": round(100 * taux_lecture, 1) if taux_lecture is not None else None,
             "nb_questions": nb_questions,
@@ -279,6 +298,155 @@ def indice_D(traces: list, taille_classe: int) -> dict:
             "interlocuteurs": dict(sorted(interlocuteurs.items(), key=lambda x: -x[1])),
         },
     }
+
+
+# ==============================================================================
+# DATASET HEBDOMADAIRE : variables intermédiaires (1 ligne = 1 étudiant × 1 semaine)
+# ==============================================================================
+# Ordre d'affichage des types d'action (un type inconnu est ajouté à la fin)
+TYPES_ACTIONS = [
+    "poster_message", "repondre_message", "citer_message", "deposer_fichier",
+    "afficher_contenu_message", "afficher_fil_discussion", "afficher_structure",
+    "bouger_scrollbar", "telecharger_fichier",
+]
+
+# Dictionnaire des variables : (colonne, catégorie, description, indice alimenté)
+DICTIONNAIRE_DATASET = [
+    ("etudiant", "Identification", "Identifiant de l'étudiant", ""),
+    ("num_semaine", "Identification", "Numéro de la semaine dans la période (1 = première semaine)", ""),
+    ("semaine_iso", "Identification", "Semaine au format ISO (année-Wnuméro)", ""),
+    ("debut_semaine", "Identification", "Date du lundi de la semaine", ""),
+    ("fin_semaine", "Identification", "Date du dimanche de la semaine", ""),
+    ("nb_connexions", "Connexion", "Nombre d'actions « Connexion » dans la semaine", "F"),
+    ("nb_sessions", "Connexion", "Nombre de sessions commencées dans la semaine", "F"),
+    ("nb_sessions_20min", "Connexion", "Sessions d'au moins 20 minutes", "F"),
+    ("temps_connexion_total_min", "Connexion", "Durée cumulée des sessions (minutes)", "F"),
+    ("duree_moyenne_session_min", "Connexion", "Durée moyenne d'une session (minutes)", "F"),
+    ("sessions_equivalentes", "Connexion", "Somme de min(durée / 20 min, 1) sur les sessions", "F"),
+    ("score_F_semaine_pct", "Connexion", "min(sessions équivalentes / 3, 1) en % : F = moyenne de ce score", "F"),
+    ("nb_actions", "Actions", "Nombre total d'actions hors connexion", "R"),
+    ("nb_actions_actives", "Actions", "Actions actives (poster, répondre, citer, déposer)", "R"),
+    ("nb_actions_passives", "Actions", "Actions passives (lire, afficher, défiler, télécharger)", "R"),
+    *[(f"nb_{t}", "Actions", f"Nombre d'actions « {t} »", "R") for t in TYPES_ACTIONS],
+    ("nb_scrollbar_inactive", "Actions", "Affichages de message avec scrollbar inactive", ""),
+    ("nb_forums_visites", "Actions", "Nombre de forums distincts consultés", "R"),
+    ("messages_a_lire", "Lecture", "Messages publiés cette semaine par d'autres dans les forums de l'étudiant", "R"),
+    ("messages_lus_dans_delai", "Lecture", f"Parmi eux, messages lus dans les {DELAI_LECTURE_JOURS} jours", "R"),
+    ("sollicitations_recues", "Sollicitations", "Réponses reçues cette semaine à l'un de ses messages", "R"),
+    ("sollicitations_repondues", "Sollicitations", "Parmi elles, sollicitations auxquelles il a répondu", "R"),
+    ("nb_interactions", "Interactions", "Réponses et citations adressées à un camarade", "D"),
+    ("nb_interlocuteurs", "Interactions", "Nombre de camarades distincts dans la semaine", "D"),
+    ("interlocuteurs", "Interactions", "Liste des camarades (séparés par des virgules)", "D"),
+]
+
+
+def construire_dataset(modele: dict, data: dict) -> list:
+    """
+    Agrège les traces semaine par semaine pour chaque étudiant. Les sommes des
+    colonnes sur toutes les semaines redonnent les totaux utilisés par les indices
+    (F : sessions équivalentes, R : lectures et sollicitations, D : interlocuteurs).
+    """
+    semaines = data["semaines"]
+    index_semaine = {w: i for i, w in enumerate(semaines)}
+    lignes = []
+
+    for u in modele["utilisateurs"]:
+        nom, traces = u["utilisateur"], data["traces"][u["utilisateur"]]
+        par_sem = [defaultdict(int) for _ in semaines]
+        interlocuteurs = [set() for _ in semaines]
+        forums = [set() for _ in semaines]
+        durees = [[] for _ in semaines]
+
+        def idx(d):
+            return index_semaine.get(lundi(d))
+
+        for s in u["sessions"]:
+            i = idx(dt(s["debut"]))
+            if i is not None:
+                durees[i].append(s["duree_sec"])
+
+        for t in traces:
+            i = idx(t["ts"])
+            if i is None:
+                continue
+            c = par_sem[i]
+            if t["type_action"] == "connexion":
+                c["nb_connexions"] += 1
+                continue
+            c["nb_actions"] += 1
+            c["nb_actions_actives" if t["categorie"] == "active" else "nb_actions_passives"] += 1
+            c[f"nb_{t['type_action']}"] += 1
+            if t["qualite"]["scrollbar_inactive"]:
+                c["nb_scrollbar_inactive"] += 1
+            if t["cible"]["id_forum"] is not None:
+                forums[i].add(t["cible"]["id_forum"])
+            if t["type_action"] in TYPES_INTERACTION and t["cible"]["interlocuteur"]:
+                c["nb_interactions"] += 1
+                interlocuteurs[i].add(t["cible"]["interlocuteur"])
+
+        # Lecture et sollicitations : rattachées à la semaine de publication du message
+        for m, lu in suivi_lectures(nom, traces, data):
+            i = idx(m["ts"])
+            if i is not None:
+                par_sem[i]["messages_a_lire"] += 1
+                par_sem[i]["messages_lus_dans_delai"] += lu
+        for m, rep in suivi_sollicitations(nom, traces, data):
+            i = idx(m["ts"])
+            if i is not None:
+                par_sem[i]["sollicitations_recues"] += 1
+                par_sem[i]["sollicitations_repondues"] += rep
+
+        for i, w in enumerate(semaines):
+            c, d = par_sem[i], durees[i]
+            equiv = sum(min(x / DUREE_SESSION_CIBLE_SEC, 1.0) for x in d)
+            annee, num_iso, _ = w.isocalendar()
+            ligne = {
+                "etudiant": nom,
+                "num_semaine": i + 1,
+                "semaine_iso": f"{annee}-W{num_iso:02d}",
+                "debut_semaine": w.isoformat(),
+                "fin_semaine": (w + timedelta(days=6)).isoformat(),
+                "nb_connexions": c["nb_connexions"],
+                "nb_sessions": len(d),
+                "nb_sessions_20min": sum(x >= DUREE_SESSION_CIBLE_SEC for x in d),
+                "temps_connexion_total_min": round(sum(d) / 60, 1),
+                "duree_moyenne_session_min": round(sum(d) / len(d) / 60, 1) if d else 0.0,
+                "sessions_equivalentes": round(equiv, 2),
+                "score_F_semaine_pct": round(100 * min(equiv / SESSIONS_PAR_SEMAINE, 1.0), 1),
+                "nb_actions": c["nb_actions"],
+                "nb_actions_actives": c["nb_actions_actives"],
+                "nb_actions_passives": c["nb_actions_passives"],
+                **{f"nb_{t}": c[f"nb_{t}"] for t in TYPES_ACTIONS},
+                "nb_scrollbar_inactive": c["nb_scrollbar_inactive"],
+                "nb_forums_visites": len(forums[i]),
+                "messages_a_lire": c["messages_a_lire"],
+                "messages_lus_dans_delai": c["messages_lus_dans_delai"],
+                "sollicitations_recues": c["sollicitations_recues"],
+                "sollicitations_repondues": c["sollicitations_repondues"],
+                "nb_interactions": c["nb_interactions"],
+                "nb_interlocuteurs": len(interlocuteurs[i]),
+                "interlocuteurs": ", ".join(sorted(interlocuteurs[i])),
+            }
+            # Type d'action non prévu dans TYPES_ACTIONS : ajouté quand même
+            for cle, v in c.items():
+                if cle.startswith("nb_") and cle not in ligne:
+                    ligne[cle] = v
+            lignes.append(ligne)
+
+    return lignes
+
+
+def ecrire_dataset_csv(lignes: list, chemin: Path) -> None:
+    """CSV au format Excel français : séparateur ';' et virgule décimale."""
+    colonnes = list(dict.fromkeys(k for ligne in lignes for k in ligne))
+    with open(chemin, "w", encoding="utf-8-sig", newline="") as f:
+        ecrivain = csv.writer(f, delimiter=";")
+        ecrivain.writerow(colonnes)
+        for ligne in lignes:
+            ecrivain.writerow([
+                str(v).replace(".", ",") if isinstance(v, float) else v
+                for v in (ligne.get(c, 0) for c in colonnes)
+            ])
 
 
 # ==============================================================================
@@ -370,6 +538,27 @@ if __name__ == "__main__":
               f"{r['indicateur_decrochage']:>8}  {r['libelle']}")
     print("-" * 70)
     print(f"Résultats écrits dans {FICHIER_SORTIE.name}")
+
+    # Dataset hebdomadaire (variables intermédiaires servant au calcul des indices)
+    lignes = construire_dataset(modele, preparer(modele))
+    dataset = {
+        "metadata": {
+            "genere_le": sortie["metadata"]["genere_le"],
+            "source": f"{FICHIER_ENTREE.name} (issu de transition.csv)",
+            "periode": modele["metadata"]["periode"],
+            "granularite": "1 ligne = 1 étudiant × 1 semaine (lundi → dimanche)",
+            "nb_lignes": len(lignes),
+            "dictionnaire": [
+                {"colonne": c, "categorie": cat, "description": d, "indice": ind}
+                for c, cat, d, ind in DICTIONNAIRE_DATASET
+            ],
+        },
+        "lignes": lignes,
+    }
+    with open(FICHIER_DATASET, "w", encoding="utf-8") as f:
+        json.dump(dataset, f, ensure_ascii=False, indent=2)
+    ecrire_dataset_csv(lignes, FICHIER_DATASET_CSV)
+    print(f"Dataset hebdomadaire : {len(lignes)} lignes → {FICHIER_DATASET.name} et {FICHIER_DATASET_CSV.name}")
 
     # Régénère l'interface locale avec les nouveaux résultats
     from generer_interface import generer

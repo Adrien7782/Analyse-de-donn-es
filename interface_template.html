@@ -41,6 +41,27 @@
       --niv-1: #9a2d20; --niv-2: #bd3d2c; --niv-3: #d95a44; --niv-4: #eb7f68; --niv-5: #f6ab98;
     }
   }
+  /* Navigation entre les pages */
+  nav.onglets { max-width: 1120px; margin: 0 auto; padding: 16px 24px 0; display: flex; gap: 4px; }
+  nav.onglets a { padding: 6px 12px; border-radius: 8px; color: var(--text-secondary); }
+  nav.onglets a:hover { background: var(--hover); text-decoration: none; }
+  nav.onglets a[aria-current="page"] { background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); font-weight: 600; }
+
+  /* Page Jeux de données */
+  .defilement { overflow: auto; max-height: 70vh; margin-top: 10px; border: 1px solid var(--grid); border-radius: 8px; }
+  table.donnees { min-width: 100%; font-size: 12.5px; }
+  table.donnees th, table.donnees td { padding: 5px 8px; white-space: nowrap; }
+  table.donnees th { cursor: help; background: var(--surface-1); position: sticky; top: 0; z-index: 2; }
+  table.donnees thead tr:nth-child(2) th { top: 29px; }
+  table.donnees th.groupe { cursor: default; color: var(--text-primary); font-weight: 600; text-align: left; }
+  table.donnees .fixe { position: sticky; left: 0; background: var(--surface-1); z-index: 1; }
+  table.donnees th.fixe { z-index: 3; }
+  table.donnees th.sep, table.donnees td.sep { border-left: 1px solid var(--axis); }
+  table.donnees .zero { color: var(--text-secondary); opacity: 0.6; }
+  table.donnees tbody tr:hover td { background: var(--hover); }
+  select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--page); color: var(--text-primary); }
+  a.action { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
+  a.action:hover { background: var(--hover); text-decoration: none; }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--page); color: var(--text-primary);
@@ -127,6 +148,10 @@
 </style>
 </head>
 <body>
+<nav class="onglets" aria-label="Pages">
+  <a href="#/" id="onglet-classe">Vue de la classe</a>
+  <a href="#/donnees" id="onglet-donnees">Jeux de données</a>
+</nav>
 <main id="app"></main>
 <div id="infobulle" role="tooltip"></div>
 
@@ -554,12 +579,133 @@ function dessinerInterlocuteurs(conteneur, interlocuteurs, seuil) {
 }
 
 // ---------------------------------------------------------------------------
-// Navigation (#/ = classe, #/etudiant/<nom> = fiche)
+// PAGE : JEUX DE DONNÉES (dataset hebdomadaire : 1 ligne = 1 étudiant × 1 semaine)
+// ---------------------------------------------------------------------------
+const LIBELLES_COURTS = {
+  etudiant: "Étudiant", num_semaine: "N°", semaine_iso: "Sem. ISO", debut_semaine: "Du", fin_semaine: "Au",
+  nb_connexions: "Connexions", nb_sessions: "Sessions", nb_sessions_20min: "≥ 20 min",
+  temps_connexion_total_min: "Temps total (min)", duree_moyenne_session_min: "Durée moy. (min)",
+  sessions_equivalentes: "Sessions éq.", score_F_semaine_pct: "Score F (%)",
+  nb_actions: "Total", nb_actions_actives: "Actives", nb_actions_passives: "Passives",
+  nb_poster_message: "Poster", nb_repondre_message: "Répondre", nb_citer_message: "Citer",
+  nb_deposer_fichier: "Déposer fichier", nb_afficher_contenu_message: "Lire message",
+  nb_afficher_fil_discussion: "Afficher fil", nb_afficher_structure: "Afficher structure",
+  nb_bouger_scrollbar: "Scrollbar", nb_telecharger_fichier: "Télécharger",
+  nb_scrollbar_inactive: "Scroll. inactive", nb_forums_visites: "Forums",
+  messages_a_lire: "À lire", messages_lus_dans_delai: "Lus dans le délai",
+  sollicitations_recues: "Reçues", sollicitations_repondues: "Répondues",
+  nb_interactions: "Interactions", nb_interlocuteurs: "Interlocuteurs", interlocuteurs: "Noms",
+};
+const COLONNES_DECIMALES = new Set(["temps_connexion_total_min", "duree_moyenne_session_min", "sessions_equivalentes", "score_F_semaine_pct"]);
+let filtreEtudiant = "", filtreSemaine = "", masquerVides = false;
+
+function vueDonnees() {
+  const ds = DONNEES.dataset;
+  if (!ds) {
+    $app.innerHTML = `<h1>Jeux de données</h1><p>Le fichier <code>dataset_hebdomadaire.json</code> est absent : relancez <code>python moteur.py</code>.</p>`;
+    return;
+  }
+  const m = ds.metadata, dico = m.dictionnaire;
+  const noms = [...new Set(ds.lignes.map(l => l.etudiant))].sort();
+  const semaines = [...new Map(ds.lignes.map(l => [l.num_semaine, l])).values()].sort((a, b) => a.num_semaine - b.num_semaine);
+
+  // Regroupement des colonnes par catégorie (en-tête sur deux lignes)
+  const groupes = [];
+  dico.forEach(c => {
+    const g = groupes[groupes.length - 1];
+    if (g && g.nom === c.categorie) g.colonnes.push(c); else groupes.push({ nom: c.categorie, colonnes: [c] });
+  });
+  const premiereDuGroupe = new Set(groupes.map(g => g.colonnes[0].colonne));
+
+  $app.innerHTML = `
+    <div class="entete">
+      <h1>Jeux de données</h1>
+      <div class="sous-titre">Dataset hebdomadaire calculé à partir de <code>transition.csv</code> · ${esc(m.granularite)} ·
+        ${m.nb_lignes} lignes · généré le ${dateFr(m.genere_le)} à ${m.genere_le.slice(11, 16)}</div>
+    </div>
+
+    <section class="carte">
+      <h2>Variables par étudiant et par semaine</h2>
+      <p class="note">Ces variables sont les données d'entrée du calcul des indices : la colonne « Indice » du dictionnaire ci-dessous
+        indique quel indice chacune alimente. Survolez un en-tête pour sa définition.</p>
+      <div class="outils">
+        <select id="filtre-etudiant" aria-label="Filtrer par étudiant">
+          <option value="">Tous les étudiants</option>
+          ${noms.map(n => `<option value="${esc(n)}" ${n === filtreEtudiant ? "selected" : ""}>${esc(n)}</option>`).join("")}
+        </select>
+        <select id="filtre-semaine" aria-label="Filtrer par semaine">
+          <option value="">Toutes les semaines</option>
+          ${semaines.map(s => `<option value="${s.num_semaine}" ${String(s.num_semaine) === filtreSemaine ? "selected" : ""}>
+            Semaine ${s.num_semaine} (${dateFr(s.debut_semaine).slice(0, 5)} → ${dateFr(s.fin_semaine).slice(0, 5)})</option>`).join("")}
+        </select>
+        <label class="note" style="margin:0"><input type="checkbox" id="masquer-vides" ${masquerVides ? "checked" : ""}> Masquer les semaines sans activité</label>
+        <a class="action" href="dataset_hebdomadaire.csv" download>Télécharger le CSV</a>
+        <span class="note" id="compteur" style="margin:0"></span>
+      </div>
+      <div class="defilement">
+        <table class="donnees">
+          <thead>
+            <tr>${groupes.map(g => `<th colspan="${g.colonnes.length}" class="groupe ${g.nom === "Identification" ? "" : "sep"}">${esc(g.nom)}</th>`).join("")}</tr>
+            <tr>${dico.map(c => `<th class="${c.colonne === "etudiant" ? "fixe" : ""} ${typeNum(c.colonne) ? "num" : ""} ${premiereDuGroupe.has(c.colonne) && c.categorie !== "Identification" ? "sep" : ""}"
+              title="${esc(c.description)}${c.indice ? " (indice " + c.indice + ")" : ""}">${esc(LIBELLES_COURTS[c.colonne] || c.colonne)}</th>`).join("")}</tr>
+          </thead>
+          <tbody id="corps-donnees"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="carte">
+      <h2>Dictionnaire des variables</h2>
+      <table>
+        <thead><tr><th>Colonne</th><th>Catégorie</th><th>Description</th><th>Indice alimenté</th></tr></thead>
+        <tbody>${dico.map(c => `<tr style="cursor:default"><td><code>${esc(c.colonne)}</code></td><td>${esc(c.categorie)}</td>
+          <td>${esc(c.description)}</td><td>${c.indice || "—"}</td></tr>`).join("")}</tbody>
+      </table>
+    </section>`;
+
+  const remplir = () => {
+    const lignes = ds.lignes.filter(l =>
+      (!filtreEtudiant || l.etudiant === filtreEtudiant) &&
+      (!filtreSemaine || String(l.num_semaine) === filtreSemaine) &&
+      (!masquerVides || l.nb_sessions > 0 || l.nb_actions > 0));
+    document.getElementById("compteur").textContent = `${lignes.length} ligne${lignes.length > 1 ? "s" : ""} affichée${lignes.length > 1 ? "s" : ""}`;
+    document.getElementById("corps-donnees").innerHTML = lignes.map(l => `<tr style="cursor:default">${dico.map(c => {
+      const v = l[c.colonne], classes = [];
+      if (c.colonne === "etudiant") classes.push("fixe");
+      if (typeNum(c.colonne)) classes.push("num");
+      if (premiereDuGroupe.has(c.colonne) && c.categorie !== "Identification") classes.push("sep");
+      let contenu;
+      if (c.colonne === "etudiant") contenu = `<a href="${lienEtudiant(v)}">${esc(v)}</a>`;
+      else if (c.colonne === "debut_semaine" || c.colonne === "fin_semaine") contenu = dateFr(v).slice(0, 5);
+      else if (typeof v === "number") contenu = v === 0 ? `<span class="zero">0</span>` : (COLONNES_DECIMALES.has(c.colonne) ? fmt(v, 1) : v);
+      else contenu = esc(v ?? "");
+      return `<td class="${classes.join(" ")}">${contenu}</td>`;
+    }).join("")}</tr>`).join("") || `<tr><td colspan="${dico.length}" class="inactif">Aucune ligne ne correspond aux filtres.</td></tr>`;
+  };
+  remplir();
+
+  document.getElementById("filtre-etudiant").addEventListener("change", ev => { filtreEtudiant = ev.target.value; remplir(); });
+  document.getElementById("filtre-semaine").addEventListener("change", ev => { filtreSemaine = ev.target.value; remplir(); });
+  document.getElementById("masquer-vides").addEventListener("change", ev => { masquerVides = ev.target.checked; remplir(); });
+}
+
+function typeNum(colonne) {
+  return !["etudiant", "semaine_iso", "debut_semaine", "fin_semaine", "interlocuteurs"].includes(colonne);
+}
+
+// ---------------------------------------------------------------------------
+// Navigation (#/ = classe, #/donnees = jeux de données, #/etudiant/<nom> = fiche)
 // ---------------------------------------------------------------------------
 function router() {
   $bulle.style.display = "none";
   const m = location.hash.match(/^#\/etudiant\/(.+)$/);
-  if (m) vueEtudiant(decodeURIComponent(m[1])); else vueClasse();
+  const pageDonnees = location.hash === "#/donnees";
+  if (m) vueEtudiant(decodeURIComponent(m[1]));
+  else if (pageDonnees) vueDonnees();
+  else vueClasse();
+  const [actif, inactif] = pageDonnees ? ["onglet-donnees", "onglet-classe"] : ["onglet-classe", "onglet-donnees"];
+  document.getElementById(actif).setAttribute("aria-current", "page");
+  document.getElementById(inactif).removeAttribute("aria-current");
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", router);
