@@ -12,16 +12,16 @@ Il combine trois indices exprimés en pourcentage d'**assiduité** : **100 % = o
 Indicateur = (a × (100 − F) + b × (100 − R) + c × (100 − D)) / (a + b + c)
 ```
 
-Exemple avec l'étudiant `shernu` (F = 15,0 %, R = 3,2 %, D = 0,0 %) :
+Exemple avec l'étudiant `shernu` (F = 43,9 %, R = 3,2 %, D = 0,0 %) :
 
 ```
-(0,4 × (100 − 15,0) + 0,3 × (100 − 3,2) + 0,3 × (100 − 0,0)) / 1,0
-= 34,0 + 29,0 + 30,0 = 93,0 %  → Décrochage total
+(0,4 × (100 − 43,9) + 0,3 × (100 − 3,2) + 0,3 × (100 − 0,0)) / 1,0
+= 22,44 + 29,04 + 30,00 = 81,5 %  → Décrochage total
 ```
 
 | Coefficient | Indice | Valeur | Justification |
 |---|---|---|---|
-| **a** | F — Fréquence et régularité de connexion | **0,4** | Indice le plus discriminant : il varie de 2,7 % à 85,8 % selon les étudiants |
+| **a** | F — Fréquence et régularité de connexion | **0,4** | Indice le plus discriminant : il varie de 9,0 % à 92,9 % selon les étudiants |
 | **b** | R — Taux d'activité | **0,3** | |
 | **c** | D — Pluralité des interlocuteurs | **0,3** | |
 
@@ -45,20 +45,20 @@ La borne haute de chaque intervalle appartient au niveau suivant : un étudiant 
 
 ## 2. Indice F — Fréquence et régularité de connexion
 
-**Règle.** Un étudiant doit effectuer au moins **3 sessions de 20 minutes par semaine**.
+**Règle.** Un étudiant doit effectuer au moins **1 session de 10 minutes par semaine**.
 
 **Calcul.**
 1. La période d'étude est découpée en semaines, du lundi au dimanche (14 semaines, du 12/02/2009 au 11/05/2009).
-2. Chaque session compte pour `min(durée / 20 min, 1)` : une session de 10 minutes compte pour une demi-session, une session de 45 minutes pour une session.
-3. Pour chaque semaine : `score = min(sessions équivalentes / 3, 1)`.
+2. Chaque session compte pour `min(durée / 10 min, 1)` : une session de 5 minutes compte pour une demi-session, une session de 45 minutes pour une session.
+3. Pour chaque semaine : `score = min(sessions équivalentes / 1, 1)`. Deux sessions de 5 minutes suffisent donc à atteindre l'objectif.
 4. Score d'assiduité F = moyenne des scores de toutes les semaines.
 
 **Régularité.** Une semaine sans connexion vaut 0. Un étudiant très actif sur quelques semaines puis absent est donc pénalisé autant qu'un étudiant peu actif toute la période.
 
 | Seuil | Valeur |
 |---|---|
-| Sessions attendues par semaine | 3 |
-| Durée d'une session complète | 20 minutes |
+| Sessions attendues par semaine | 1 |
+| Durée d'une session complète | 10 minutes |
 
 ## 3. Indice R — Taux d'activité
 
@@ -129,18 +129,18 @@ Notre classe compte **17 étudiants** : le seuil appliqué est donc **5 interloc
 
 | Indice (assiduité) | Moyenne de la classe |
 |---|---|
-| F | 44,5 % |
+| F | 62,1 % |
 | R | 30,6 % |
 | D | 71,8 % |
-| **Indicateur de décrochage** | **51,5 %** |
+| **Indicateur de décrochage** | **44,4 %** |
 
 | Niveau | Nombre d'étudiants |
 |---|---|
-| Pas de décrochage | 1 |
+| Pas de décrochage | 3 |
 | Perte d'assiduité | 5 |
-| Décrochage menaçant | 4 |
-| Décrochage imminent | 4 |
-| Décrochage total | 3 |
+| Décrochage menaçant | 5 |
+| Décrochage imminent | 2 |
+| Décrochage total | 2 |
 
 ## 7. Limites
 
