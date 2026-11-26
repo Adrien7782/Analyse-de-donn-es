@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -718,3 +719,579 @@ router();
 </script>
 </body>
 </html>
+=======
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi du décrochage scolaire</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --border: rgba(11,11,11,0.10);
+    --hover: rgba(11,11,11,0.04);
+    --link: #1b64be;
+    /* Indices : identité (palette catégorielle, ordre fixe) */
+    --serie-F: #257de0;
+    --serie-R: #f47230;
+    --serie-D: #00b894;
+    /* Niveaux de décrochage : rampe ordinale à une teinte (validée) */
+    --niv-1: #f2a08c; --niv-2: #ea7259; --niv-3: #d64a35; --niv-4: #ac2f22; --niv-5: #7a1d15;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #303030;
+      --axis: #474747;
+      --border: rgba(255,255,255,0.10);
+      --hover: rgba(255,255,255,0.05);
+      --link: #6aabf1;
+      --serie-F: #338ced;
+      --serie-R: #e76624;
+      --serie-D: #00a888;
+      --niv-1: #9a2d20; --niv-2: #bd3d2c; --niv-3: #d95a44; --niv-4: #eb7f68; --niv-5: #f6ab98;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
+  h2 { font-size: 15px; margin: 0 0 2px; font-weight: 600; }
+  .sous-titre, .note { color: var(--text-secondary); }
+  .note { font-size: 12.5px; margin: 0 0 12px; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .carte {
+    background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px 20px; margin-top: 16px;
+  }
+  .grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grille-2 > .carte { margin-top: 0; }
+  @media (max-width: 820px) { .grille-2 { grid-template-columns: 1fr; } }
+  .entete { margin-bottom: 8px; }
+
+  /* Tuiles chiffres clés */
+  .tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 20px; }
+  .tuile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .tuile .etiquette { color: var(--text-secondary); font-size: 12.5px; }
+  .tuile .valeur { font-size: 26px; font-weight: 650; margin-top: 2px; }
+  .tuile .detail { color: var(--text-secondary); font-size: 12.5px; margin-top: 2px; }
+
+  /* Pastille de niveau : couleur + libellé (jamais la couleur seule) */
+  .niveau { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .niveau i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+
+  /* Tableau des étudiants */
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); }
+  th { color: var(--text-secondary); font-weight: 500; font-size: 12.5px; cursor: pointer; user-select: none; white-space: nowrap; }
+  th.num, td.num { text-align: right; }
+  th[aria-sort] { color: var(--text-primary); }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--hover); }
+  tbody tr:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+
+  /* Légende */
+  .outils { display: flex; gap: 12px; align-items: center; margin: 8px 0 10px; flex-wrap: wrap; }
+  input[type=search] {
+    font: inherit; padding: 6px 10px; border-radius: 8px; width: 240px;
+    border: 1px solid var(--border); background: var(--page); color: var(--text-primary);
+  }
+  .barre-cell { display: flex; align-items: center; gap: 10px; min-width: 200px; }
+  .barre-cell svg { flex: 1; height: 12px; }
+  .barre-cell span { width: 48px; text-align: right; }
+
+  .legende { display: flex; gap: 16px; flex-wrap: wrap; color: var(--text-secondary); font-size: 12.5px; margin: 6px 0 4px; }
+  .legende span { display: inline-flex; align-items: center; gap: 6px; }
+  .legende i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .legende i.trait { width: 14px; height: 0; border-top: 2px dashed var(--text-secondary); border-radius: 0; }
+  .legende i.repere { width: 2px; height: 12px; background: var(--text-primary); border-radius: 0; }
+
+  /* Fiche étudiant */
+  .retour { display: inline-block; margin-bottom: 14px; }
+  .hero { display: flex; gap: 32px; align-items: flex-end; flex-wrap: wrap; }
+  .hero .grand { font-size: 44px; font-weight: 650; line-height: 1; }
+  .hero .meta { color: var(--text-secondary); }
+  .formule { font-variant-numeric: tabular-nums; background: var(--page); border-radius: 8px; padding: 10px 12px; margin: 10px 0 12px; }
+  dl.chiffres { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+  dl.chiffres dt { color: var(--text-secondary); }
+  dl.chiffres dd { margin: 0; text-align: right; }
+  .jauge { margin: 12px 0 4px; }
+  .jauge .ligne { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .jauge svg { width: 100%; height: 12px; display: block; }
+  .inactif { color: var(--text-secondary); font-style: italic; }
+
+  svg text { fill: var(--text-secondary); font-size: 11.5px; font-family: inherit; }
+  svg .fort { fill: var(--text-primary); }
+  .cliquable { cursor: pointer; }
+
+  #infobulle {
+    position: fixed; pointer-events: none; z-index: 10; display: none;
+    background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 12.5px; max-width: 280px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+  #infobulle b { font-weight: 600; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="infobulle" role="tooltip"></div>
+
+<script>
+const DONNEES = {"metadata": {"genere_le": "2026-11-26T17:09:35", "source": "modele_donnees_moteur.json", "periode": {"debut": "2009-02-12T11:33:55", "fin": "2009-05-11T16:21:53"}, "nb_semaines": 14, "taille_classe": 17, "formule": "(a*(100-F) + b*(100-R) + c*(100-D)) / (a+b+c)", "sens_indices": "assiduité : 100 % = objectif atteint, 0 % = aucune assiduité", "parametres": {"coefficients": {"a_F": 0.4, "b_R": 0.3, "c_D": 0.3}, "F": {"sessions_par_semaine": 1, "duree_session_cible_min": 10}, "R": {"delai_lecture_jours": 7, "questions_par_session": 1, "types_question": ["poster_message"], "types_reponse": ["citer_message", "repondre_message"], "poids_sous_indices": {"lecture": 1.0, "questions": 0.0, "reponses_sollicitations": 1.0}}, "D": {"seuil_interlocuteurs": 5, "types_interaction": ["citer_message", "repondre_message"]}}, "niveaux": [{"niveau": 1, "jusqu_a": 20, "libelle": "Pas de décrochage, élève sérieux"}, {"niveau": 2, "jusqu_a": 40, "libelle": "Perte d'assiduité"}, {"niveau": 3, "jusqu_a": 60, "libelle": "Décrochage menaçant"}, {"niveau": 4, "jusqu_a": 80, "libelle": "Décrochage imminent"}, {"niveau": 5, "jusqu_a": 100, "libelle": "Décrochage total"}]}, "synthese": {"indicateur_moyen": 44.4, "moyennes_indices": {"F": 62.1, "R": 30.6, "D": 71.8}, "repartition_par_niveau": {"Pas de décrochage, élève sérieux": 3, "Perte d'assiduité": 5, "Décrochage menaçant": 5, "Décrochage imminent": 2, "Décrochage total": 2}}, "etudiants": [{"utilisateur": "xjmechain", "indicateur_decrochage": 89.3, "niveau": 5, "libelle": "Décrochage total", "indices": {"F": {"valeur": 9.0, "details": {"nb_sessions": 9, "nb_sessions_20min": 0, "duree_moyenne_session_min": 2.5, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 1, "nb_semaines_sans_connexion": 10, "ecart_moyen_entre_sessions_jours": 2.8, "ecart_max_entre_sessions_jours": 7.7, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-16", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-23", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-03-02", "sessions_equivalentes": 1.98, "score": 1.0}, {"debut": "2009-03-09", "sessions_equivalentes": 0.26, "score": 0.255}, {"debut": "2009-03-16", "sessions_equivalentes": 0.0, "score": 0.002}, {"debut": "2009-03-23", "sessions_equivalentes": 0.0, "score": 0.002}, {"debut": "2009-03-30", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-04-06", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-04-13", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-04-20", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-04-27", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 3.5, "details": {"messages_recents_a_lire": 256, "messages_lus_dans_le_delai": 9, "pct_lecture": 3.5, "nb_questions": 1, "questions_par_session": 0.11, "nb_sollicitations": 0, "nb_sollicitations_repondues": 0, "pct_reponses_sollicitations": null, "nb_actions_hors_connexion": 48}}, "D": {"valeur": 20.0, "details": {"nb_interlocuteurs": 1, "seuil_attendu": 5, "pct_classe_touchee": 6.2, "interlocuteurs": {"cevanen": 1}}}}, "rang": 17}, {"utilisateur": "shernu", "indicateur_decrochage": 81.5, "niveau": 5, "libelle": "Décrochage total", "indices": {"F": {"valeur": 43.9, "details": {"nb_sessions": 17, "nb_sessions_20min": 6, "duree_moyenne_session_min": 11.0, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 5, "nb_semaines_sans_connexion": 6, "ecart_moyen_entre_sessions_jours": 3.1, "ecart_max_entre_sessions_jours": 6.8, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-16", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-23", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-03-02", "sessions_equivalentes": 1.33, "score": 1.0}, {"debut": "2009-03-09", "sessions_equivalentes": 1.08, "score": 1.0}, {"debut": "2009-03-16", "sessions_equivalentes": 0.45, "score": 0.448}, {"debut": "2009-03-23", "sessions_equivalentes": 2.0, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 1.38, "score": 1.0}, {"debut": "2009-04-06", "sessions_equivalentes": 1.27, "score": 1.0}, {"debut": "2009-04-13", "sessions_equivalentes": 0.52, "score": 0.522}, {"debut": "2009-04-20", "sessions_equivalentes": 0.17, "score": 0.173}, {"debut": "2009-04-27", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 3.2, "details": {"messages_recents_a_lire": 708, "messages_lus_dans_le_delai": 45, "pct_lecture": 6.4, "nb_questions": 15, "questions_par_session": 0.88, "nb_sollicitations": 6, "nb_sollicitations_repondues": 0, "pct_reponses_sollicitations": 0.0, "nb_actions_hors_connexion": 180}}, "D": {"valeur": 0.0, "details": {"nb_interlocuteurs": 0, "seuil_attendu": 5, "pct_classe_touchee": 0.0, "interlocuteurs": {}}}}, "rang": 16}, {"utilisateur": "adebeuckelaere", "indicateur_decrochage": 66.6, "niveau": 4, "libelle": "Décrochage imminent", "indices": {"F": {"valeur": 52.6, "details": {"nb_sessions": 36, "nb_sessions_20min": 4, "duree_moyenne_session_min": 4.1, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 4, "nb_semaines_sans_connexion": 5, "ecart_moyen_entre_sessions_jours": 1.6, "ecart_max_entre_sessions_jours": 7.0, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-16", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-23", "sessions_equivalentes": 1.88, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 0.54, "score": 0.54}, {"debut": "2009-03-09", "sessions_equivalentes": 0.91, "score": 0.91}, {"debut": "2009-03-16", "sessions_equivalentes": 0.19, "score": 0.188}, {"debut": "2009-03-23", "sessions_equivalentes": 1.16, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 0.95, "score": 0.953}, {"debut": "2009-04-06", "sessions_equivalentes": 0.78, "score": 0.775}, {"debut": "2009-04-13", "sessions_equivalentes": 1.12, "score": 1.0}, {"debut": "2009-04-20", "sessions_equivalentes": 1.08, "score": 1.0}, {"debut": "2009-04-27", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 21.1, "details": {"messages_recents_a_lire": 318, "messages_lus_dans_le_delai": 67, "pct_lecture": 21.1, "nb_questions": 2, "questions_par_session": 0.06, "nb_sollicitations": 0, "nb_sollicitations_repondues": 0, "pct_reponses_sollicitations": null, "nb_actions_hors_connexion": 181}}, "D": {"valeur": 20.0, "details": {"nb_interlocuteurs": 1, "seuil_attendu": 5, "pct_classe_touchee": 6.2, "interlocuteurs": {"shernu": 2}}}}, "rang": 15}, {"utilisateur": "cevanen", "indicateur_decrochage": 62.2, "niveau": 4, "libelle": "Décrochage imminent", "indices": {"F": {"valeur": 41.4, "details": {"nb_sessions": 45, "nb_sessions_20min": 8, "duree_moyenne_session_min": 5.2, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 5, "nb_semaines_sans_connexion": 8, "ecart_moyen_entre_sessions_jours": 1.4, "ecart_max_entre_sessions_jours": 8.6, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-16", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-23", "sessions_equivalentes": 5.23, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 2.86, "score": 1.0}, {"debut": "2009-03-09", "sessions_equivalentes": 1.0, "score": 1.0}, {"debut": "2009-03-16", "sessions_equivalentes": 0.0, "score": 0.0}, {"debut": "2009-03-23", "sessions_equivalentes": 0.0, "score": 0.0}, {"debut": "2009-03-30", "sessions_equivalentes": 1.0, "score": 1.0}, {"debut": "2009-04-06", "sessions_equivalentes": 0.0, "score": 0.0}, {"debut": "2009-04-13", "sessions_equivalentes": 0.8, "score": 0.795}, {"debut": "2009-04-20", "sessions_equivalentes": 2.4, "score": 1.0}, {"debut": "2009-04-27", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 10.9, "details": {"messages_recents_a_lire": 1057, "messages_lus_dans_le_delai": 55, "pct_lecture": 5.2, "nb_questions": 13, "questions_par_session": 0.29, "nb_sollicitations": 6, "nb_sollicitations_repondues": 1, "pct_reponses_sollicitations": 16.7, "nb_actions_hors_connexion": 272}}, "D": {"valeur": 60.0, "details": {"nb_interlocuteurs": 3, "seuil_attendu": 5, "pct_classe_touchee": 18.8, "interlocuteurs": {"psalam": 4, "cfroger": 3, "shernu": 1}}}}, "rang": 14}, {"utilisateur": "psalam", "indicateur_decrochage": 59.8, "niveau": 3, "libelle": "Décrochage menaçant", "indices": {"F": {"valeur": 43.4, "details": {"nb_sessions": 36, "nb_sessions_20min": 8, "duree_moyenne_session_min": 4.9, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 5, "nb_semaines_sans_connexion": 4, "ecart_moyen_entre_sessions_jours": 1.7, "ecart_max_entre_sessions_jours": 7.9, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-16", "sessions_equivalentes": 0.22, "score": 0.22}, {"debut": "2009-02-23", "sessions_equivalentes": 2.33, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 3.56, "score": 1.0}, {"debut": "2009-03-09", "sessions_equivalentes": 1.11, "score": 1.0}, {"debut": "2009-03-16", "sessions_equivalentes": 1.0, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 1.4, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 0.51, "score": 0.51}, {"debut": "2009-04-06", "sessions_equivalentes": 0.23, "score": 0.227}, {"debut": "2009-04-13", "sessions_equivalentes": 0.11, "score": 0.113}, {"debut": "2009-04-20", "sessions_equivalentes": 0.0, "score": 0.002}, {"debut": "2009-04-27", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 16.0, "details": {"messages_recents_a_lire": 638, "messages_lus_dans_le_delai": 45, "pct_lecture": 7.1, "nb_questions": 2, "questions_par_session": 0.06, "nb_sollicitations": 4, "nb_sollicitations_repondues": 1, "pct_reponses_sollicitations": 25.0, "nb_actions_hors_connexion": 194}}, "D": {"valeur": 60.0, "details": {"nb_interlocuteurs": 3, "seuil_attendu": 5, "pct_classe_touchee": 18.8, "interlocuteurs": {"cevanen": 5, "shernu": 4, "cfroger": 1}}}}, "rang": 13}, {"utilisateur": "cfroger", "indicateur_decrochage": 53.1, "niveau": 3, "libelle": "Décrochage menaçant", "indices": {"F": {"valeur": 54.6, "details": {"nb_sessions": 26, "nb_sessions_20min": 7, "duree_moyenne_session_min": 9.4, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 5, "nb_semaines_sans_connexion": 6, "ecart_moyen_entre_sessions_jours": 2.2, "ecart_max_entre_sessions_jours": 8.9, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-16", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-23", "sessions_equivalentes": 3.87, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 0.89, "score": 0.89}, {"debut": "2009-03-09", "sessions_equivalentes": 1.68, "score": 1.0}, {"debut": "2009-03-16", "sessions_equivalentes": 1.13, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 0.86, "score": 0.858}, {"debut": "2009-03-30", "sessions_equivalentes": 0.9, "score": 0.897}, {"debut": "2009-04-06", "sessions_equivalentes": 1.99, "score": 1.0}, {"debut": "2009-04-13", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-04-20", "sessions_equivalentes": 2.24, "score": 1.0}, {"debut": "2009-04-27", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 23.5, "details": {"messages_recents_a_lire": 191, "messages_lus_dans_le_delai": 42, "pct_lecture": 22.0, "nb_questions": 8, "questions_par_session": 0.31, "nb_sollicitations": 4, "nb_sollicitations_repondues": 1, "pct_reponses_sollicitations": 25.0, "nb_actions_hors_connexion": 208}}, "D": {"valeur": 60.0, "details": {"nb_interlocuteurs": 3, "seuil_attendu": 5, "pct_classe_touchee": 18.8, "interlocuteurs": {"cevanen": 2, "psalam": 1, "shernu": 1}}}}, "rang": 12}, {"utilisateur": "cdejean", "indicateur_decrochage": 50.7, "niveau": 3, "libelle": "Décrochage menaçant", "indices": {"F": {"valeur": 66.2, "details": {"nb_sessions": 42, "nb_sessions_20min": 11, "duree_moyenne_session_min": 10.2, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 8, "nb_semaines_sans_connexion": 3, "ecart_moyen_entre_sessions_jours": 1.9, "ecart_max_entre_sessions_jours": 9.0, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 1.0, "score": 1.0}, {"debut": "2009-02-16", "sessions_equivalentes": 0.13, "score": 0.13}, {"debut": "2009-02-23", "sessions_equivalentes": 1.78, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 0.71, "score": 0.712}, {"debut": "2009-03-09", "sessions_equivalentes": 0.42, "score": 0.422}, {"debut": "2009-03-16", "sessions_equivalentes": 3.52, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 2.06, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 2.83, "score": 1.0}, {"debut": "2009-04-06", "sessions_equivalentes": 3.32, "score": 1.0}, {"debut": "2009-04-13", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-04-20", "sessions_equivalentes": 2.77, "score": 1.0}, {"debut": "2009-04-27", "sessions_equivalentes": 3.29, "score": 1.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 16.0, "details": {"messages_recents_a_lire": 940, "messages_lus_dans_le_delai": 228, "pct_lecture": 24.3, "nb_questions": 3, "questions_par_session": 0.07, "nb_sollicitations": 13, "nb_sollicitations_repondues": 1, "pct_reponses_sollicitations": 7.7, "nb_actions_hors_connexion": 564}}, "D": {"valeur": 60.0, "details": {"nb_interlocuteurs": 3, "seuil_attendu": 5, "pct_classe_touchee": 18.8, "interlocuteurs": {"mdanet": 9, "fdarriet": 6, "jvasseur": 1}}}}, "rang": 11}, {"utilisateur": "tsoubrie", "indicateur_decrochage": 45.9, "niveau": 3, "libelle": "Décrochage menaçant", "indices": {"F": {"valeur": 56.7, "details": {"nb_sessions": 48, "nb_sessions_20min": 15, "duree_moyenne_session_min": 10.4, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 7, "nb_semaines_sans_connexion": 6, "ecart_moyen_entre_sessions_jours": 1.5, "ecart_max_entre_sessions_jours": 17.4, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-16", "sessions_equivalentes": 1.06, "score": 1.0}, {"debut": "2009-02-23", "sessions_equivalentes": 3.45, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 3.17, "score": 1.0}, {"debut": "2009-03-09", "sessions_equivalentes": 1.67, "score": 1.0}, {"debut": "2009-03-16", "sessions_equivalentes": 4.34, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 4.53, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-04-06", "sessions_equivalentes": 3.58, "score": 1.0}, {"debut": "2009-04-13", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-04-20", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-04-27", "sessions_equivalentes": 0.93, "score": 0.932}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 24.7, "details": {"messages_recents_a_lire": 1585, "messages_lus_dans_le_delai": 316, "pct_lecture": 19.9, "nb_questions": 1, "questions_par_session": 0.02, "nb_sollicitations": 34, "nb_sollicitations_repondues": 10, "pct_reponses_sollicitations": 29.4, "nb_actions_hors_connexion": 663}}, "D": {"valeur": 80.0, "details": {"nb_interlocuteurs": 4, "seuil_attendu": 5, "pct_classe_touchee": 25.0, "interlocuteurs": {"ddaniaupotter": 21, "tdelille": 10, "gachort": 5, "mwollenburger": 3}}}}, "rang": 10}, {"utilisateur": "mgodwod", "indicateur_decrochage": 42.6, "niveau": 3, "libelle": "Décrochage menaçant", "indices": {"F": {"valeur": 54.9, "details": {"nb_sessions": 77, "nb_sessions_20min": 30, "duree_moyenne_session_min": 14.7, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 7, "nb_semaines_sans_connexion": 4, "ecart_moyen_entre_sessions_jours": 1.1, "ecart_max_entre_sessions_jours": 10.0, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-16", "sessions_equivalentes": 0.15, "score": 0.147}, {"debut": "2009-02-23", "sessions_equivalentes": 1.08, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 0.24, "score": 0.237}, {"debut": "2009-03-09", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-03-16", "sessions_equivalentes": 4.47, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 5.01, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 1.02, "score": 1.0}, {"debut": "2009-04-06", "sessions_equivalentes": 0.3, "score": 0.3}, {"debut": "2009-04-13", "sessions_equivalentes": 4.89, "score": 1.0}, {"debut": "2009-04-20", "sessions_equivalentes": 16.5, "score": 1.0}, {"debut": "2009-04-27", "sessions_equivalentes": 12.44, "score": 1.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0.0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 38.2, "details": {"messages_recents_a_lire": 614, "messages_lus_dans_le_delai": 255, "pct_lecture": 41.5, "nb_questions": 6, "questions_par_session": 0.08, "nb_sollicitations": 23, "nb_sollicitations_repondues": 8, "pct_reponses_sollicitations": 34.8, "nb_actions_hors_connexion": 825}}, "D": {"valeur": 80.0, "details": {"nb_interlocuteurs": 4, "seuil_attendu": 5, "pct_classe_touchee": 25.0, "interlocuteurs": {"fdarriet": 12, "mdanet": 9, "jvasseur": 7, "cdejean": 1}}}}, "rang": 9}, {"utilisateur": "fdarriet", "indicateur_decrochage": 36.5, "niveau": 2, "libelle": "Perte d'assiduité", "indices": {"F": {"valeur": 78.6, "details": {"nb_sessions": 205, "nb_sessions_20min": 72, "duree_moyenne_session_min": 10.5, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 11, "nb_semaines_sans_connexion": 3, "ecart_moyen_entre_sessions_jours": 0.4, "ecart_max_entre_sessions_jours": 4.8, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 0.0, "score": 0.0}, {"debut": "2009-02-16", "sessions_equivalentes": 1.4, "score": 1.0}, {"debut": "2009-02-23", "sessions_equivalentes": 4.65, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 1.15, "score": 1.0}, {"debut": "2009-03-09", "sessions_equivalentes": 3.6, "score": 1.0}, {"debut": "2009-03-16", "sessions_equivalentes": 12.21, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 10.43, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 10.92, "score": 1.0}, {"debut": "2009-04-06", "sessions_equivalentes": 15.7, "score": 1.0}, {"debut": "2009-04-13", "sessions_equivalentes": 16.26, "score": 1.0}, {"debut": "2009-04-20", "sessions_equivalentes": 25.58, "score": 1.0}, {"debut": "2009-04-27", "sessions_equivalentes": 10.83, "score": 1.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 26.9, "details": {"messages_recents_a_lire": 1397, "messages_lus_dans_le_delai": 242, "pct_lecture": 17.3, "nb_questions": 41, "questions_par_session": 0.2, "nb_sollicitations": 85, "nb_sollicitations_repondues": 31, "pct_reponses_sollicitations": 36.5, "nb_actions_hors_connexion": 1621}}, "D": {"valeur": 80.0, "details": {"nb_interlocuteurs": 4, "seuil_attendu": 5, "pct_classe_touchee": 25.0, "interlocuteurs": {"mdanet": 26, "jvasseur": 23, "mgodwod": 12, "cdejean": 8}}}}, "rang": 8}, {"utilisateur": "mdanet", "indicateur_decrochage": 32.2, "niveau": 2, "libelle": "Perte d'assiduité", "indices": {"F": {"valeur": 64.8, "details": {"nb_sessions": 166, "nb_sessions_20min": 49, "duree_moyenne_session_min": 10.8, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 9, "nb_semaines_sans_connexion": 3, "ecart_moyen_entre_sessions_jours": 0.4, "ecart_max_entre_sessions_jours": 5.1, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-16", "sessions_equivalentes": 0.0, "score": 0.002}, {"debut": "2009-02-23", "sessions_equivalentes": 4.72, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 0.07, "score": 0.075}, {"debut": "2009-03-09", "sessions_equivalentes": 1.38, "score": 1.0}, {"debut": "2009-03-16", "sessions_equivalentes": 6.83, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 4.7, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 6.62, "score": 1.0}, {"debut": "2009-04-06", "sessions_equivalentes": 8.06, "score": 1.0}, {"debut": "2009-04-13", "sessions_equivalentes": 9.34, "score": 1.0}, {"debut": "2009-04-20", "sessions_equivalentes": 20.61, "score": 1.0}, {"debut": "2009-04-27", "sessions_equivalentes": 12.02, "score": 1.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 39.7, "details": {"messages_recents_a_lire": 462, "messages_lus_dans_le_delai": 248, "pct_lecture": 53.7, "nb_questions": 32, "questions_par_session": 0.19, "nb_sollicitations": 62, "nb_sollicitations_repondues": 16, "pct_reponses_sollicitations": 25.8, "nb_actions_hors_connexion": 1425}}, "D": {"valeur": 100.0, "details": {"nb_interlocuteurs": 5, "seuil_attendu": 5, "pct_classe_touchee": 31.2, "interlocuteurs": {"fdarriet": 42, "jvasseur": 15, "mgodwod": 5, "cdejean": 2, "mmay": 1}}}}, "rang": 7}, {"utilisateur": "mmay", "indicateur_decrochage": 31.5, "niveau": 2, "libelle": "Perte d'assiduité", "indices": {"F": {"valeur": 62.2, "details": {"nb_sessions": 160, "nb_sessions_20min": 43, "duree_moyenne_session_min": 8.8, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 8, "nb_semaines_sans_connexion": 3, "ecart_moyen_entre_sessions_jours": 0.6, "ecart_max_entre_sessions_jours": 12.5, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 5.33, "score": 1.0}, {"debut": "2009-02-16", "sessions_equivalentes": 16.85, "score": 1.0}, {"debut": "2009-02-23", "sessions_equivalentes": 20.4, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 9.44, "score": 1.0}, {"debut": "2009-03-09", "sessions_equivalentes": 4.92, "score": 1.0}, {"debut": "2009-03-16", "sessions_equivalentes": 7.41, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 0.69, "score": 0.692}, {"debut": "2009-03-30", "sessions_equivalentes": 0.01, "score": 0.013}, {"debut": "2009-04-06", "sessions_equivalentes": 0.01, "score": 0.005}, {"debut": "2009-04-13", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-04-20", "sessions_equivalentes": 1.14, "score": 1.0}, {"debut": "2009-04-27", "sessions_equivalentes": 2.5, "score": 1.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0.0, "score": 0.0}]}}, "R": {"valeur": 45.3, "details": {"messages_recents_a_lire": 1771, "messages_lus_dans_le_delai": 718, "pct_lecture": 40.5, "nb_questions": 7, "questions_par_session": 0.04, "nb_sollicitations": 50, "nb_sollicitations_repondues": 25, "pct_reponses_sollicitations": 50.0, "nb_actions_hors_connexion": 1283}}, "D": {"valeur": 100.0, "details": {"nb_interlocuteurs": 7, "seuil_attendu": 5, "pct_classe_touchee": 43.8, "interlocuteurs": {"tdelille": 30, "gachort": 19, "mwollenburger": 17, "ddaniaupotter": 12, "jvasseur": 10, "mdanet": 4, "fdarriet": 2}}}}, "rang": 6}, {"utilisateur": "jvasseur", "indicateur_decrochage": 31.4, "niveau": 2, "libelle": "Perte d'assiduité", "indices": {"F": {"valeur": 78.3, "details": {"nb_sessions": 195, "nb_sessions_20min": 39, "duree_moyenne_session_min": 6.9, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 10, "nb_semaines_sans_connexion": 3, "ecart_moyen_entre_sessions_jours": 0.4, "ecart_max_entre_sessions_jours": 5.2, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-02-16", "sessions_equivalentes": 1.31, "score": 1.0}, {"debut": "2009-02-23", "sessions_equivalentes": 1.4, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 2.58, "score": 1.0}, {"debut": "2009-03-09", "sessions_equivalentes": 0.96, "score": 0.957}, {"debut": "2009-03-16", "sessions_equivalentes": 7.47, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 2.86, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 2.78, "score": 1.0}, {"debut": "2009-04-06", "sessions_equivalentes": 9.45, "score": 1.0}, {"debut": "2009-04-13", "sessions_equivalentes": 7.2, "score": 1.0}, {"debut": "2009-04-20", "sessions_equivalentes": 17.25, "score": 1.0}, {"debut": "2009-04-27", "sessions_equivalentes": 13.28, "score": 1.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 24.4, "details": {"messages_recents_a_lire": 1518, "messages_lus_dans_le_delai": 354, "pct_lecture": 23.3, "nb_questions": 10, "questions_par_session": 0.05, "nb_sollicitations": 51, "nb_sollicitations_repondues": 13, "pct_reponses_sollicitations": 25.5, "nb_actions_hors_connexion": 1350}}, "D": {"valeur": 100.0, "details": {"nb_interlocuteurs": 5, "seuil_attendu": 5, "pct_classe_touchee": 31.2, "interlocuteurs": {"fdarriet": 25, "mdanet": 16, "mgodwod": 6, "mmay": 3, "cdejean": 2}}}}, "rang": 5}, {"utilisateur": "ddaniaupotter", "indicateur_decrochage": 21.5, "niveau": 2, "libelle": "Perte d'assiduité", "indices": {"F": {"valeur": 85.0, "details": {"nb_sessions": 312, "nb_sessions_20min": 123, "duree_moyenne_session_min": 14.1, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 11, "nb_semaines_sans_connexion": 2, "ecart_moyen_entre_sessions_jours": 0.2, "ecart_max_entre_sessions_jours": 10.4, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 5.58, "score": 1.0}, {"debut": "2009-02-16", "sessions_equivalentes": 24.47, "score": 1.0}, {"debut": "2009-02-23", "sessions_equivalentes": 19.01, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 17.22, "score": 1.0}, {"debut": "2009-03-09", "sessions_equivalentes": 11.08, "score": 1.0}, {"debut": "2009-03-16", "sessions_equivalentes": 28.86, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 23.35, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 21.49, "score": 1.0}, {"debut": "2009-04-06", "sessions_equivalentes": 9.46, "score": 1.0}, {"debut": "2009-04-13", "sessions_equivalentes": 2.04, "score": 1.0}, {"debut": "2009-04-20", "sessions_equivalentes": 0.9, "score": 0.903}, {"debut": "2009-04-27", "sessions_equivalentes": 4.29, "score": 1.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 48.2, "details": {"messages_recents_a_lire": 1477, "messages_lus_dans_le_delai": 1055, "pct_lecture": 71.4, "nb_questions": 68, "questions_par_session": 0.22, "nb_sollicitations": 312, "nb_sollicitations_repondues": 78, "pct_reponses_sollicitations": 25.0, "nb_actions_hors_connexion": 3387}}, "D": {"valeur": 100.0, "details": {"nb_interlocuteurs": 5, "seuil_attendu": 5, "pct_classe_touchee": 31.2, "interlocuteurs": {"mwollenburger": 92, "tdelille": 85, "gachort": 48, "tsoubrie": 12, "mmay": 4}}}}, "rang": 4}, {"utilisateur": "mwollenburger", "indicateur_decrochage": 19.4, "niveau": 1, "libelle": "Pas de décrochage, élève sérieux", "indices": {"F": {"valeur": 85.7, "details": {"nb_sessions": 317, "nb_sessions_20min": 126, "duree_moyenne_session_min": 14.1, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 12, "nb_semaines_sans_connexion": 2, "ecart_moyen_entre_sessions_jours": 0.2, "ecart_max_entre_sessions_jours": 4.9, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 2.98, "score": 1.0}, {"debut": "2009-02-16", "sessions_equivalentes": 7.93, "score": 1.0}, {"debut": "2009-02-23", "sessions_equivalentes": 10.38, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 17.71, "score": 1.0}, {"debut": "2009-03-09", "sessions_equivalentes": 17.06, "score": 1.0}, {"debut": "2009-03-16", "sessions_equivalentes": 36.01, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 24.68, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 31.57, "score": 1.0}, {"debut": "2009-04-06", "sessions_equivalentes": 15.69, "score": 1.0}, {"debut": "2009-04-13", "sessions_equivalentes": 3.8, "score": 1.0}, {"debut": "2009-04-20", "sessions_equivalentes": 1.11, "score": 1.0}, {"debut": "2009-04-27", "sessions_equivalentes": 6.46, "score": 1.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 54.4, "details": {"messages_recents_a_lire": 1484, "messages_lus_dans_le_delai": 1138, "pct_lecture": 76.7, "nb_questions": 27, "questions_par_session": 0.09, "nb_sollicitations": 218, "nb_sollicitations_repondues": 70, "pct_reponses_sollicitations": 32.1, "nb_actions_hors_connexion": 3415}}, "D": {"valeur": 100.0, "details": {"nb_interlocuteurs": 5, "seuil_attendu": 5, "pct_classe_touchee": 31.2, "interlocuteurs": {"ddaniaupotter": 124, "tdelille": 94, "gachort": 66, "mmay": 5, "tsoubrie": 4}}}}, "rang": 3}, {"utilisateur": "gachort", "indicateur_decrochage": 19.0, "niveau": 1, "libelle": "Pas de décrochage, élève sérieux", "indices": {"F": {"valeur": 85.7, "details": {"nb_sessions": 353, "nb_sessions_20min": 119, "duree_moyenne_session_min": 12.5, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 12, "nb_semaines_sans_connexion": 2, "ecart_moyen_entre_sessions_jours": 0.2, "ecart_max_entre_sessions_jours": 6.6, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 3.44, "score": 1.0}, {"debut": "2009-02-16", "sessions_equivalentes": 13.25, "score": 1.0}, {"debut": "2009-02-23", "sessions_equivalentes": 23.99, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 11.03, "score": 1.0}, {"debut": "2009-03-09", "sessions_equivalentes": 12.49, "score": 1.0}, {"debut": "2009-03-16", "sessions_equivalentes": 34.19, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 22.91, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 26.78, "score": 1.0}, {"debut": "2009-04-06", "sessions_equivalentes": 11.97, "score": 1.0}, {"debut": "2009-04-13", "sessions_equivalentes": 3.11, "score": 1.0}, {"debut": "2009-04-20", "sessions_equivalentes": 2.02, "score": 1.0}, {"debut": "2009-04-27", "sessions_equivalentes": 3.56, "score": 1.0}, {"debut": "2009-05-04", "sessions_equivalentes": 0, "score": 0.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 55.6, "details": {"messages_recents_a_lire": 1426, "messages_lus_dans_le_delai": 1145, "pct_lecture": 80.3, "nb_questions": 39, "questions_par_session": 0.11, "nb_sollicitations": 204, "nb_sollicitations_repondues": 63, "pct_reponses_sollicitations": 30.9, "nb_actions_hors_connexion": 4437}}, "D": {"valeur": 100.0, "details": {"nb_interlocuteurs": 5, "seuil_attendu": 5, "pct_classe_touchee": 31.2, "interlocuteurs": {"ddaniaupotter": 148, "tdelille": 142, "mwollenburger": 83, "mmay": 13, "tsoubrie": 8}}}}, "rang": 2}, {"utilisateur": "tdelille", "indicateur_decrochage": 12.3, "niveau": 1, "libelle": "Pas de décrochage, élève sérieux", "indices": {"F": {"valeur": 92.9, "details": {"nb_sessions": 516, "nb_sessions_20min": 110, "duree_moyenne_session_min": 7.9, "nb_semaines_periode": 14, "nb_semaines_objectif_atteint": 13, "nb_semaines_sans_connexion": 1, "ecart_moyen_entre_sessions_jours": 0.2, "ecart_max_entre_sessions_jours": 4.9, "semaines": [{"debut": "2009-02-09", "sessions_equivalentes": 6.08, "score": 1.0}, {"debut": "2009-02-16", "sessions_equivalentes": 25.31, "score": 1.0}, {"debut": "2009-02-23", "sessions_equivalentes": 21.64, "score": 1.0}, {"debut": "2009-03-02", "sessions_equivalentes": 19.15, "score": 1.0}, {"debut": "2009-03-09", "sessions_equivalentes": 22.05, "score": 1.0}, {"debut": "2009-03-16", "sessions_equivalentes": 39.69, "score": 1.0}, {"debut": "2009-03-23", "sessions_equivalentes": 26.68, "score": 1.0}, {"debut": "2009-03-30", "sessions_equivalentes": 25.3, "score": 1.0}, {"debut": "2009-04-06", "sessions_equivalentes": 14.37, "score": 1.0}, {"debut": "2009-04-13", "sessions_equivalentes": 6.84, "score": 1.0}, {"debut": "2009-04-20", "sessions_equivalentes": 3.14, "score": 1.0}, {"debut": "2009-04-27", "sessions_equivalentes": 8.53, "score": 1.0}, {"debut": "2009-05-04", "sessions_equivalentes": 1.78, "score": 1.0}, {"debut": "2009-05-11", "sessions_equivalentes": 0, "score": 0.0}]}}, "R": {"valeur": 68.6, "details": {"messages_recents_a_lire": 1373, "messages_lus_dans_le_delai": 1115, "pct_lecture": 81.2, "nb_questions": 68, "questions_par_session": 0.13, "nb_sollicitations": 255, "nb_sollicitations_repondues": 143, "pct_reponses_sollicitations": 56.1, "nb_actions_hors_connexion": 4468}}, "D": {"valeur": 100.0, "details": {"nb_interlocuteurs": 6, "seuil_attendu": 5, "pct_classe_touchee": 37.5, "interlocuteurs": {"ddaniaupotter": 251, "gachort": 185, "mwollenburger": 146, "mmay": 54, "tsoubrie": 27, "mdanet": 2}}}}, "rang": 1}]};
+
+// ---------------------------------------------------------------------------
+// Outils
+// ---------------------------------------------------------------------------
+const $app = document.getElementById("app");
+const $bulle = document.getElementById("infobulle");
+const NS = "http://www.w3.org/2000/svg";
+const ETUDIANTS = DONNEES.etudiants;
+const NIVEAUX = DONNEES.metadata.niveaux;
+const INDICES = [
+  { cle: "F", nom: "Fréquence et régularité de connexion", court: "Connexion", coef: DONNEES.metadata.parametres.coefficients.a_F },
+  { cle: "R", nom: "Taux d'activité", court: "Activité", coef: DONNEES.metadata.parametres.coefficients.b_R },
+  { cle: "D", nom: "Pluralité des interlocuteurs", court: "Interlocuteurs", coef: DONNEES.metadata.parametres.coefficients.c_D },
+];
+const SOMME_COEF = INDICES.reduce((s, i) => s + i.coef, 0);
+
+const fmt = (v, dec = 1) => v == null ? "—" : v.toLocaleString("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const pct = (v) => v == null ? "—" : fmt(v) + " %";
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const couleurNiveau = (n) => `var(--niv-${n})`;
+const pastille = (e) => `<span class="niveau"><i style="background:${couleurNiveau(e.niveau)}"></i>${esc(e.libelle)}</span>`;
+const lienEtudiant = (nom) => "#/etudiant/" + encodeURIComponent(nom);
+const dateFr = (iso) => { const [a, m, j] = iso.slice(0, 10).split("-"); return `${j}/${m}/${a}`; };
+
+function el(tag, attrs = {}, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function svg(conteneur, largeur, hauteur) {
+  conteneur.innerHTML = "";
+  return el("svg", { viewBox: `0 0 ${largeur} ${hauteur}`, width: "100%", height: hauteur, role: "img" }, conteneur);
+}
+// Barre horizontale : extrémité droite arrondie (4px), base carrée
+function barreH(x, y, w, h, r = 4) {
+  if (w <= 0) return "";
+  r = Math.min(r, w, h / 2);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+// Barre verticale : sommet arrondi (4px), base carrée sur l'axe
+function barreV(x, y, w, h, r = 4) {
+  if (h <= 0) return "";
+  r = Math.min(r, h, w / 2);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function infobulle(cible, html) {
+  cible.addEventListener("mousemove", (ev) => {
+    $bulle.innerHTML = html; $bulle.style.display = "block";
+    const bw = $bulle.offsetWidth, bh = $bulle.offsetHeight;
+    let x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + bw > innerWidth - 8) x = ev.clientX - bw - 14;
+    if (y + bh > innerHeight - 8) y = ev.clientY - bh - 14;
+    $bulle.style.left = x + "px"; $bulle.style.top = y + "px";
+  });
+  cible.addEventListener("mouseleave", () => { $bulle.style.display = "none"; });
+}
+const largeurDe = (n) => Math.max(280, n.clientWidth);
+
+// ---------------------------------------------------------------------------
+// VUE MACRO : la classe
+// ---------------------------------------------------------------------------
+let tri = { cle: "indicateur", sens: -1 };
+let recherche = "";
+
+function vueClasse() {
+  const s = DONNEES.synthese, m = DONNEES.metadata;
+  const nb = ETUDIANTS.length;
+  const enDanger = ETUDIANTS.filter(e => e.niveau >= 4).length;
+  const serieux = ETUDIANTS.filter(e => e.niveau === 1).length;
+  const nivMoyen = NIVEAUX.find(n => s.indicateur_moyen < n.jusqu_a || n.jusqu_a === 100);
+
+  $app.innerHTML = `
+    <div class="entete">
+      <h1>Suivi du décrochage scolaire</h1>
+      <div class="sous-titre">${nb} étudiants · du ${dateFr(m.periode.debut)} au ${dateFr(m.periode.fin)} (${m.nb_semaines} semaines) ·
+        indicateur = (${fmt(INDICES[0].coef)}·(100−F) + ${fmt(INDICES[1].coef)}·(100−R) + ${fmt(INDICES[2].coef)}·(100−D)) / ${fmt(SOMME_COEF)} ·
+        F, R, D = scores d'assiduité (100 % = objectif atteint)</div>
+    </div>
+
+    <div class="tuiles">
+      <div class="tuile"><div class="etiquette">Indicateur moyen de la classe</div>
+        <div class="valeur">${pct(s.indicateur_moyen)}</div>
+        <div class="detail"><span class="niveau"><i style="background:${couleurNiveau(nivMoyen.niveau)}"></i>${esc(nivMoyen.libelle)}</span></div></div>
+      <div class="tuile"><div class="etiquette">Décrochage imminent ou total</div>
+        <div class="valeur">${enDanger} <span class="detail">/ ${nb}</span></div>
+        <div class="detail">indicateur ≥ 60 %</div></div>
+      <div class="tuile"><div class="etiquette">Élèves sérieux</div>
+        <div class="valeur">${serieux} <span class="detail">/ ${nb}</span></div>
+        <div class="detail">indicateur &lt; 20 %</div></div>
+      ${INDICES.map(i => `
+      <div class="tuile"><div class="etiquette">Assiduité moyenne ${i.cle} · ${i.court}</div>
+        <div class="valeur">${pct(s.moyennes_indices[i.cle])}</div>
+        <div class="detail">coefficient ${fmt(i.coef)}</div></div>`).join("")}
+    </div>
+
+    <div class="grille-2" style="margin-top:16px">
+      <section class="carte">
+        <h2>Répartition par niveau</h2>
+        <p class="note">Nombre d'étudiants dans chaque niveau de décrochage.</p>
+        <div id="graph-repartition"></div>
+      </section>
+      <section class="carte">
+        <h2>Position de chaque étudiant</h2>
+        <p class="note">Un point = un étudiant. Survolez pour le détail, cliquez pour ouvrir sa fiche.</p>
+        <div id="graph-positions"></div>
+      </section>
+    </div>
+
+    <section class="carte">
+      <h2>Liste des étudiants</h2>
+      <div class="outils">
+        <input type="search" id="recherche" placeholder="Rechercher un étudiant…" value="${esc(recherche)}" aria-label="Rechercher un étudiant">
+        <span class="note" style="margin:0">Cliquez sur un en-tête pour trier, sur une ligne pour ouvrir la fiche.</span>
+      </div>
+      <table>
+        <thead><tr>
+          <th data-tri="rang" class="num">Rang</th>
+          <th data-tri="nom">Étudiant</th>
+          <th data-tri="indicateur">Indicateur de décrochage</th>
+          <th data-tri="niveau">Niveau</th>
+          <th data-tri="F" class="num">F</th>
+          <th data-tri="R" class="num">R</th>
+          <th data-tri="D" class="num">D</th>
+        </tr></thead>
+        <tbody id="corps-tableau"></tbody>
+      </table>
+    </section>`;
+
+  dessinerRepartition(document.getElementById("graph-repartition"));
+  dessinerPositions(document.getElementById("graph-positions"));
+  remplirTableau();
+
+  document.getElementById("recherche").addEventListener("input", (ev) => { recherche = ev.target.value; remplirTableau(); });
+  document.querySelectorAll("th[data-tri]").forEach(th => th.addEventListener("click", () => {
+    const cle = th.dataset.tri;
+    tri = { cle, sens: tri.cle === cle ? -tri.sens : (cle === "nom" || cle === "rang" ? 1 : -1) };
+    remplirTableau();
+  }));
+}
+
+function valeurTri(e, cle) {
+  if (cle === "nom") return e.utilisateur;
+  if (cle === "rang") return e.rang;
+  if (cle === "indicateur" || cle === "niveau") return e.indicateur_decrochage;
+  return e.indices[cle].valeur;
+}
+
+function remplirTableau() {
+  const q = recherche.trim().toLowerCase();
+  const lignes = ETUDIANTS.filter(e => e.utilisateur.toLowerCase().includes(q))
+    .sort((a, b) => {
+      const va = valeurTri(a, tri.cle), vb = valeurTri(b, tri.cle);
+      return (va < vb ? -1 : va > vb ? 1 : 0) * tri.sens;
+    });
+  document.querySelectorAll("th[data-tri]").forEach(th => {
+    if (th.dataset.tri === tri.cle) th.setAttribute("aria-sort", tri.sens > 0 ? "ascending" : "descending");
+    else th.removeAttribute("aria-sort");
+    th.textContent = th.textContent.replace(/ [▲▼]$/, "") + (th.dataset.tri === tri.cle ? (tri.sens > 0 ? " ▲" : " ▼") : "");
+  });
+  const corps = document.getElementById("corps-tableau");
+  corps.innerHTML = lignes.map(e => `
+    <tr tabindex="0" data-nom="${esc(e.utilisateur)}">
+      <td class="num">${e.rang}</td>
+      <td><a href="${lienEtudiant(e.utilisateur)}">${esc(e.utilisateur)}</a></td>
+      <td><div class="barre-cell">
+        <svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="0" y="0" width="100" height="12" fill="var(--grid)" rx="3"></rect>
+          <path d="${barreH(0, 0, e.indicateur_decrochage, 12, 3)}" fill="${couleurNiveau(e.niveau)}"></path>
+        </svg><span>${pct(e.indicateur_decrochage)}</span></div></td>
+      <td>${pastille(e)}</td>
+      <td class="num">${pct(e.indices.F.valeur)}</td>
+      <td class="num">${pct(e.indices.R.valeur)}</td>
+      <td class="num">${pct(e.indices.D.valeur)}</td>
+    </tr>`).join("") || `<tr><td colspan="7" class="inactif">Aucun étudiant ne correspond.</td></tr>`;
+  corps.querySelectorAll("tr[data-nom]").forEach(tr => {
+    const aller = () => { location.hash = lienEtudiant(tr.dataset.nom); };
+    tr.addEventListener("click", (ev) => { if (ev.target.tagName !== "A") aller(); });
+    tr.addEventListener("keydown", (ev) => { if (ev.key === "Enter") aller(); });
+  });
+}
+
+function dessinerRepartition(conteneur) {
+  const W = largeurDe(conteneur), hBarre = 22, ecart = 12, gauche = 200, droite = 40;
+  const H = NIVEAUX.length * (hBarre + ecart);
+  const s = svg(conteneur, W, H);
+  const max = Math.max(1, ...NIVEAUX.map(n => DONNEES.synthese.repartition_par_niveau[n.libelle]));
+  const echelle = (W - gauche - droite) / max;
+  NIVEAUX.forEach((n, i) => {
+    const y = i * (hBarre + ecart);
+    const nb = DONNEES.synthese.repartition_par_niveau[n.libelle];
+    const noms = ETUDIANTS.filter(e => e.niveau === n.niveau).map(e => esc(e.utilisateur));
+    const bornes = `${i === 0 ? 0 : NIVEAUX[i - 1].jusqu_a} à ${n.jusqu_a} %`;
+    el("text", { x: 0, y: y + hBarre / 2 + 4, class: "fort" }, s).textContent = n.libelle;
+    el("line", { x1: gauche, x2: gauche, y1: y - 2, y2: y + hBarre + 2, stroke: "var(--axis)" }, s);
+    if (nb > 0) el("path", { d: barreH(gauche, y, nb * echelle, hBarre), fill: couleurNiveau(n.niveau) }, s);
+    el("text", { x: gauche + nb * echelle + 6, y: y + hBarre / 2 + 4, class: "fort" }, s).textContent = nb;
+    const zone = el("rect", { x: 0, y: y - ecart / 2, width: W, height: hBarre + ecart, fill: "transparent" }, s);
+    infobulle(zone, `<b>${esc(n.libelle)}</b> (${bornes})<br>${nb} étudiant${nb > 1 ? "s" : ""}${noms.length ? " : " + noms.join(", ") : ""}`);
+  });
+}
+
+function dessinerPositions(conteneur) {
+  const W = largeurDe(conteneur), r = 7, marge = 16, hautBandes = 30;
+  const x = v => marge + (v / 100) * (W - 2 * marge);
+  // Empilement sans chevauchement (couloirs)
+  const couloirs = [];
+  const points = [...ETUDIANTS].sort((a, b) => a.indicateur_decrochage - b.indicateur_decrochage).map(e => {
+    const px = x(e.indicateur_decrochage);
+    let c = couloirs.findIndex(dernier => px - dernier >= 2 * r + 3);
+    if (c === -1) { couloirs.push(px); c = couloirs.length - 1; } else couloirs[c] = px;
+    return { e, px, c };
+  });
+  const hPoints = couloirs.length * (2 * r + 4);
+  const H = hautBandes + hPoints + 34;
+  const s = svg(conteneur, W, H);
+  const yAxe = hautBandes + hPoints + 6;
+  // Frontières des niveaux + libellés courts
+  NIVEAUX.forEach((n, i) => {
+    const x0 = x(i === 0 ? 0 : NIVEAUX[i - 1].jusqu_a), x1 = x(n.jusqu_a);
+    el("rect", { x: x0 + 1, y: 4, width: x1 - x0 - 2, height: 6, rx: 2, fill: couleurNiveau(n.niveau) }, s);
+    el("text", { x: (x0 + x1) / 2, y: 24, "text-anchor": "middle" }, s).textContent = "Niveau " + n.niveau;
+    if (i > 0) el("line", { x1: x0, x2: x0, y1: hautBandes, y2: yAxe, stroke: "var(--grid)" }, s);
+  });
+  el("line", { x1: marge, x2: W - marge, y1: yAxe, y2: yAxe, stroke: "var(--axis)" }, s);
+  [0, 20, 40, 60, 80, 100].forEach(v => {
+    el("text", { x: x(v), y: yAxe + 16, "text-anchor": "middle" }, s).textContent = v + " %";
+  });
+  points.forEach(({ e, px, c }) => {
+    const cy = hautBandes + r + 2 + c * (2 * r + 4);
+    const a = el("a", { href: lienEtudiant(e.utilisateur), class: "cliquable" }, s);
+    el("circle", { cx: px, cy, r: r + 5, fill: "transparent" }, a); // zone de survol élargie
+    el("circle", { cx: px, cy, r, fill: couleurNiveau(e.niveau), stroke: "var(--surface-1)", "stroke-width": 2 }, a);
+    infobulle(a, `<b>${esc(e.utilisateur)}</b> · ${pct(e.indicateur_decrochage)}<br>${esc(e.libelle)}<br>F ${pct(e.indices.F.valeur)} · R ${pct(e.indices.R.valeur)} · D ${pct(e.indices.D.valeur)}`);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// VUE MICRO : fiche d'un étudiant
+// ---------------------------------------------------------------------------
+function vueEtudiant(nom) {
+  const e = ETUDIANTS.find(x => x.utilisateur === nom);
+  if (!e) { $app.innerHTML = `<a class="retour" href="#/">← Retour à la classe</a><p>Étudiant « ${esc(nom)} » introuvable.</p>`; return; }
+  const F = e.indices.F, R = e.indices.R, D = e.indices.D, p = DONNEES.metadata.parametres;
+  const moy = DONNEES.synthese.moyennes_indices;
+  const contrib = INDICES.map(i => ({ ...i, valeur: e.indices[i.cle].valeur, pts: i.coef * (100 - e.indices[i.cle].valeur) / SOMME_COEF }));
+
+  $app.innerHTML = `
+    <a class="retour" href="#/">← Retour à la classe</a>
+    <div class="hero">
+      <div>
+        <h1>${esc(e.utilisateur)}</h1>
+        <div class="meta">Rang ${e.rang} / ${ETUDIANTS.length} (1 = le plus assidu)</div>
+      </div>
+      <div>
+        <div class="meta">Indicateur de décrochage</div>
+        <div class="grand">${pct(e.indicateur_decrochage)}</div>
+      </div>
+      <div style="font-size:16px">${pastille(e)}</div>
+    </div>
+
+    <section class="carte">
+      <h2>Calcul de l'indicateur</h2>
+      <div class="formule">
+        (${contrib.map(c => `${fmt(c.coef)} × (100 − ${fmt(c.valeur)})`).join(" + ")}) / ${fmt(SOMME_COEF)}
+        = ${contrib.map(c => fmt(c.pts)).join(" + ")} = <b>${pct(e.indicateur_decrochage)}</b>
+      </div>
+      <div class="legende">${INDICES.map(i => `<span><i style="background:var(--serie-${i.cle})"></i>${i.cle} · ${i.court}</span>`).join("")}</div>
+      <div id="graph-contrib"></div>
+      <table style="margin-top:8px">
+        <thead><tr><th>Indice</th><th class="num">Assiduité</th><th class="num">Moyenne classe</th><th class="num">Coefficient</th><th class="num">Contribution au décrochage</th></tr></thead>
+        <tbody>${contrib.map(c => `<tr style="cursor:default"><td>${c.cle} · ${c.nom}</td><td class="num">${pct(c.valeur)}</td>
+          <td class="num">${pct(moy[c.cle])}</td><td class="num">${fmt(c.coef)}</td><td class="num">${fmt(c.pts)} pts</td></tr>`).join("")}</tbody>
+      </table>
+    </section>
+
+    <section class="carte">
+      <h2>Comparaison avec la classe</h2>
+      <p class="note">Barre : valeur de l'étudiant · repère noir : moyenne de la classe. Plus la barre est longue, plus l'étudiant est assidu.</p>
+      <div class="legende"><span><i class="repere"></i>Moyenne de la classe</span></div>
+      <div id="graph-comparaison"></div>
+    </section>
+
+    <section class="carte">
+      <h2>F · Fréquence et régularité de connexion — ${pct(F.valeur)}</h2>
+      <p class="note">Objectif : ${p.F.sessions_par_semaine} sessions de ${p.F.duree_session_cible_min} min par semaine. Une session plus courte compte au prorata ; une semaine sans connexion vaut 0.</p>
+      <div class="legende"><span><i style="background:var(--serie-F)"></i>Sessions équivalentes (20 min)</span><span><i class="trait"></i>Objectif hebdomadaire</span></div>
+      <div id="graph-semaines"></div>
+      <dl class="chiffres">
+        <dt>Sessions</dt><dd>${F.details.nb_sessions} dont ${F.details.nb_sessions_20min} de 20 min ou plus</dd>
+        <dt>Durée moyenne d'une session</dt><dd>${fmt(F.details.duree_moyenne_session_min)} min</dd>
+        <dt>Semaines où l'objectif est atteint</dt><dd>${F.details.nb_semaines_objectif_atteint} / ${F.details.nb_semaines_periode}</dd>
+        <dt>Semaines sans connexion</dt><dd>${F.details.nb_semaines_sans_connexion} / ${F.details.nb_semaines_periode}</dd>
+        <dt>Écart moyen / maximal entre deux sessions</dt><dd>${fmt(F.details.ecart_moyen_entre_sessions_jours)} j / ${fmt(F.details.ecart_max_entre_sessions_jours)} j</dd>
+      </dl>
+    </section>
+
+    <div class="grille-2" style="margin-top:16px">
+      <section class="carte">
+        <h2>R · Taux d'activité — ${pct(R.valeur)}</h2>
+        <p class="note">R = moyenne des deux taux ci-dessous.</p>
+        ${jauge("Lecture des messages récents (≤ " + p.R.delai_lecture_jours + " jours)", R.details.pct_lecture,
+          `${R.details.messages_lus_dans_le_delai} lus sur ${R.details.messages_recents_a_lire} messages à lire`)}
+        ${jauge("Réponse aux sollicitations", R.details.pct_reponses_sollicitations,
+          R.details.nb_sollicitations ? `${R.details.nb_sollicitations_repondues} réponses sur ${R.details.nb_sollicitations} sollicitations` : "Jamais sollicité : taux non pris en compte")}
+        <dl class="chiffres">
+          <dt>Questions posées (règle désactivée)</dt><dd class="inactif">${R.details.nb_questions} · ${fmt(R.details.questions_par_session, 2)} par session</dd>
+          <dt>Actions hors connexion</dt><dd>${R.details.nb_actions_hors_connexion}</dd>
+        </dl>
+      </section>
+      <section class="carte">
+        <h2>D · Pluralité des interlocuteurs — ${pct(D.valeur)}</h2>
+        <p class="note">${D.details.nb_interlocuteurs} interlocuteur${D.details.nb_interlocuteurs > 1 ? "s" : ""} sur ${D.details.seuil_attendu} attendus
+          (${fmt(D.details.pct_classe_touchee)} % de la classe). Nombre de réponses et citations adressées à chacun :</p>
+        <div id="graph-interlocuteurs"></div>
+      </section>
+    </div>`;
+
+  dessinerContributions(document.getElementById("graph-contrib"), contrib, e);
+  dessinerComparaison(document.getElementById("graph-comparaison"), e, moy);
+  dessinerSemaines(document.getElementById("graph-semaines"), F.details.semaines, p.F.sessions_par_semaine);
+  dessinerInterlocuteurs(document.getElementById("graph-interlocuteurs"), D.details.interlocuteurs, D.details.seuil_attendu);
+}
+
+function jauge(titre, valeur, detail) {
+  const v = valeur == null ? 0 : valeur;
+  return `<div class="jauge">
+    <div class="ligne"><span>${titre}</span><b>${valeur == null ? "—" : pct(valeur)}</b></div>
+    <svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="0" y="0" width="100" height="12" rx="3" fill="var(--grid)"></rect>
+      <path d="${barreH(0, 0, v, 12, 3)}" fill="var(--serie-R)"></path>
+    </svg>
+    <div class="note" style="margin:4px 0 0">${detail}</div></div>`;
+}
+
+function dessinerContributions(conteneur, contrib, e) {
+  const W = largeurDe(conteneur), h = 26, H = h + 26;
+  const s = svg(conteneur, W, H);
+  const x = v => (v / 100) * W;
+  [0, 20, 40, 60, 80, 100].forEach(v => {
+    el("line", { x1: x(v), x2: x(v), y1: 0, y2: h + 4, stroke: v === 0 ? "var(--axis)" : "var(--grid)" }, s);
+    el("text", { x: Math.min(Math.max(x(v), 12), W - 16), y: H - 4, "text-anchor": "middle" }, s).textContent = v + " %";
+  });
+  let cumul = 0;
+  contrib.forEach((c, k) => {
+    const x0 = x(cumul), w = x(cumul + c.pts) - x0; cumul += c.pts;
+    const derniere = k === contrib.length - 1, largeur = Math.max(0, w - (derniere ? 0 : 2));
+    const g = el("g", {}, s);
+    if (largeur > 0) el("path", { d: derniere ? barreH(x0, 0, largeur, h) : `M${x0},0h${largeur}v${h}h${-largeur}Z`, fill: `var(--serie-${c.cle})` }, g);
+    el("rect", { x: x0, y: 0, width: Math.max(w, 4), height: h, fill: "transparent" }, g);
+    infobulle(g, `<b>${c.cle} · ${esc(c.nom)}</b><br>(100 − ${fmt(c.valeur)}) × ${fmt(c.coef)} / ${fmt(SOMME_COEF)} = ${fmt(c.pts)} pts de décrochage`);
+  });
+}
+
+function dessinerComparaison(conteneur, e, moy) {
+  const W = largeurDe(conteneur), h = 18, ecart = 18, gauche = 190, droite = 60;
+  const H = INDICES.length * (h + ecart) + 18;
+  const s = svg(conteneur, W, H);
+  const x = v => gauche + (v / 100) * (W - gauche - droite);
+  [0, 20, 40, 60, 80, 100].forEach(v => {
+    el("line", { x1: x(v), x2: x(v), y1: 0, y2: H - 20, stroke: v === 0 ? "var(--axis)" : "var(--grid)" }, s);
+    el("text", { x: x(v), y: H - 4, "text-anchor": "middle" }, s).textContent = v + " %";
+  });
+  INDICES.forEach((ind, i) => {
+    const y = i * (h + ecart) + 6, v = e.indices[ind.cle].valeur, m = moy[ind.cle];
+    el("text", { x: gauche - 10, y: y + h / 2 + 4, "text-anchor": "end", class: "fort" }, s).textContent = `${ind.cle} · ${ind.court}`;
+    el("path", { d: barreH(x(0), y, x(v) - x(0), h), fill: `var(--serie-${ind.cle})` }, s);
+    el("line", { x1: x(m), x2: x(m), y1: y - 4, y2: y + h + 4, stroke: "var(--text-primary)", "stroke-width": 2 }, s);
+    // Étiquette au bout de la barre, décalée après le repère s'il la chevauche
+    const xEtiq = (x(m) > x(v) - 2 && x(m) < x(v) + 50) ? x(m) + 8 : x(v) + 6;
+    el("text", { x: xEtiq, y: y + h / 2 + 4, class: "fort" }, s).textContent = pct(v);
+    const zone = el("rect", { x: 0, y: y - ecart / 2, width: W, height: h + ecart, fill: "transparent" }, s);
+    const diff = v - m;
+    infobulle(zone, `<b>${ind.cle} · ${esc(ind.nom)}</b><br>Étudiant : ${pct(v)}<br>Moyenne classe : ${pct(m)}<br>${diff >= 0 ? "Meilleur" : "Moins bon"} que la moyenne de ${fmt(Math.abs(diff))} pts`);
+  });
+}
+
+function dessinerSemaines(conteneur, semaines, objectif) {
+  const W = largeurDe(conteneur), H = 220, gauche = 34, bas = 26, haut = 10;
+  const s = svg(conteneur, W, H);
+  const max = Math.max(objectif + 1, ...semaines.map(w => w.sessions_equivalentes));
+  const hp = H - bas - haut, y = v => haut + hp - (v / max) * hp;
+  const bande = (W - gauche) / semaines.length, lb = Math.min(36, bande * 0.62);
+  const brut = max / 5, puiss = Math.pow(10, Math.floor(Math.log10(brut)));
+  const pasY = [1, 2, 5, 10].map(m => m * puiss).find(p => p >= brut) || brut;
+  for (let v = 0; v <= max; v += pasY) {
+    el("line", { x1: gauche, x2: W, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)" }, s);
+    el("text", { x: gauche - 6, y: y(v) + 4, "text-anchor": "end" }, s).textContent = v;
+  }
+  const pas = bande < 44 ? 2 : 1;
+  semaines.forEach((w, i) => {
+    const cx = gauche + i * bande + bande / 2;
+    const g = el("g", {}, s);
+    el("path", { d: barreV(cx - lb / 2, y(w.sessions_equivalentes), lb, y(0) - y(w.sessions_equivalentes)), fill: "var(--serie-F)" }, g);
+    el("rect", { x: cx - bande / 2, y: haut, width: bande, height: hp, fill: "transparent" }, g);
+    if (i % pas === 0) el("text", { x: cx, y: H - 8, "text-anchor": "middle" }, s).textContent = dateFr(w.debut).slice(0, 5);
+    infobulle(g, `<b>Semaine du ${dateFr(w.debut)}</b><br>${fmt(w.sessions_equivalentes, 2)} session(s) équivalente(s) sur ${objectif}<br>Score de la semaine : ${fmt(100 * w.score)} %`);
+  });
+  el("line", { x1: gauche, x2: W, y1: y(objectif), y2: y(objectif), stroke: "var(--text-secondary)", "stroke-width": 2, "stroke-dasharray": "5 4" }, s);
+  el("text", { x: W - 4, y: y(objectif) - 6, "text-anchor": "end" }, s).textContent = `objectif : ${objectif}`;
+}
+
+function dessinerInterlocuteurs(conteneur, interlocuteurs, seuil) {
+  const entrees = Object.entries(interlocuteurs);
+  if (!entrees.length) { conteneur.innerHTML = `<p class="inactif">Aucun échange avec un camarade.</p>`; return; }
+  const W = largeurDe(conteneur), h = 16, ecart = 10, gauche = 130, droite = 40;
+  const H = entrees.length * (h + ecart);
+  const s = svg(conteneur, W, H);
+  const max = Math.max(...entrees.map(([, n]) => n));
+  const x = v => gauche + (v / max) * (W - gauche - droite);
+  entrees.forEach(([nom, n], i) => {
+    const y = i * (h + ecart);
+    const a = el("a", { href: lienEtudiant(nom), class: "cliquable" }, s);
+    el("text", { x: gauche - 8, y: y + h / 2 + 4, "text-anchor": "end", class: "fort" }, a).textContent = nom;
+    el("path", { d: barreH(gauche, y, x(n) - gauche, h), fill: "var(--serie-D)" }, a);
+    el("text", { x: x(n) + 6, y: y + h / 2 + 4, class: "fort" }, a).textContent = n;
+    const zone = el("rect", { x: 0, y: y - ecart / 2, width: W, height: h + ecart, fill: "transparent" }, a);
+    infobulle(zone, `<b>${esc(nom)}</b><br>${n} réponse(s) ou citation(s)<br>Cliquer pour ouvrir sa fiche`);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Navigation (#/ = classe, #/etudiant/<nom> = fiche)
+// ---------------------------------------------------------------------------
+function router() {
+  $bulle.style.display = "none";
+  const m = location.hash.match(/^#\/etudiant\/(.+)$/);
+  if (m) vueEtudiant(decodeURIComponent(m[1])); else vueClasse();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", router);
+let attente;
+window.addEventListener("resize", () => {
+  clearTimeout(attente);
+  attente = setTimeout(() => { const y = scrollY; router(); window.scrollTo(0, y); }, 150);
+});
+router();
+</script>
+</body>
+</html>
+>>>>>>> 99723265361b40f10aea823b03b50d7ab32a573d

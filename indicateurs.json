@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "metadata": {
     "genere_le": "2026-11-26T17:17:56",
@@ -2158,4 +2159,2166 @@
       "rang": 1
     }
   ]
+=======
+{
+  "metadata": {
+    "genere_le": "2026-11-26T17:09:35",
+    "source": "modele_donnees_moteur.json",
+    "periode": {
+      "debut": "2009-02-12T11:33:55",
+      "fin": "2009-05-11T16:21:53"
+    },
+    "nb_semaines": 14,
+    "taille_classe": 17,
+    "formule": "(a*(100-F) + b*(100-R) + c*(100-D)) / (a+b+c)",
+    "sens_indices": "assiduité : 100 % = objectif atteint, 0 % = aucune assiduité",
+    "parametres": {
+      "coefficients": {
+        "a_F": 0.4,
+        "b_R": 0.3,
+        "c_D": 0.3
+      },
+      "F": {
+        "sessions_par_semaine": 1,
+        "duree_session_cible_min": 10
+      },
+      "R": {
+        "delai_lecture_jours": 7,
+        "questions_par_session": 1,
+        "types_question": [
+          "poster_message"
+        ],
+        "types_reponse": [
+          "citer_message",
+          "repondre_message"
+        ],
+        "poids_sous_indices": {
+          "lecture": 1.0,
+          "questions": 0.0,
+          "reponses_sollicitations": 1.0
+        }
+      },
+      "D": {
+        "seuil_interlocuteurs": 5,
+        "types_interaction": [
+          "citer_message",
+          "repondre_message"
+        ]
+      }
+    },
+    "niveaux": [
+      {
+        "niveau": 1,
+        "jusqu_a": 20,
+        "libelle": "Pas de décrochage, élève sérieux"
+      },
+      {
+        "niveau": 2,
+        "jusqu_a": 40,
+        "libelle": "Perte d'assiduité"
+      },
+      {
+        "niveau": 3,
+        "jusqu_a": 60,
+        "libelle": "Décrochage menaçant"
+      },
+      {
+        "niveau": 4,
+        "jusqu_a": 80,
+        "libelle": "Décrochage imminent"
+      },
+      {
+        "niveau": 5,
+        "jusqu_a": 100,
+        "libelle": "Décrochage total"
+      }
+    ]
+  },
+  "synthese": {
+    "indicateur_moyen": 44.4,
+    "moyennes_indices": {
+      "F": 62.1,
+      "R": 30.6,
+      "D": 71.8
+    },
+    "repartition_par_niveau": {
+      "Pas de décrochage, élève sérieux": 3,
+      "Perte d'assiduité": 5,
+      "Décrochage menaçant": 5,
+      "Décrochage imminent": 2,
+      "Décrochage total": 2
+    }
+  },
+  "etudiants": [
+    {
+      "utilisateur": "xjmechain",
+      "indicateur_decrochage": 89.3,
+      "niveau": 5,
+      "libelle": "Décrochage total",
+      "indices": {
+        "F": {
+          "valeur": 9.0,
+          "details": {
+            "nb_sessions": 9,
+            "nb_sessions_20min": 0,
+            "duree_moyenne_session_min": 2.5,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 1,
+            "nb_semaines_sans_connexion": 10,
+            "ecart_moyen_entre_sessions_jours": 2.8,
+            "ecart_max_entre_sessions_jours": 7.7,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 1.98,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 0.26,
+                "score": 0.255
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 0.0,
+                "score": 0.002
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 0.0,
+                "score": 0.002
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 3.5,
+          "details": {
+            "messages_recents_a_lire": 256,
+            "messages_lus_dans_le_delai": 9,
+            "pct_lecture": 3.5,
+            "nb_questions": 1,
+            "questions_par_session": 0.11,
+            "nb_sollicitations": 0,
+            "nb_sollicitations_repondues": 0,
+            "pct_reponses_sollicitations": null,
+            "nb_actions_hors_connexion": 48
+          }
+        },
+        "D": {
+          "valeur": 20.0,
+          "details": {
+            "nb_interlocuteurs": 1,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 6.2,
+            "interlocuteurs": {
+              "cevanen": 1
+            }
+          }
+        }
+      },
+      "rang": 17
+    },
+    {
+      "utilisateur": "shernu",
+      "indicateur_decrochage": 81.5,
+      "niveau": 5,
+      "libelle": "Décrochage total",
+      "indices": {
+        "F": {
+          "valeur": 43.9,
+          "details": {
+            "nb_sessions": 17,
+            "nb_sessions_20min": 6,
+            "duree_moyenne_session_min": 11.0,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 5,
+            "nb_semaines_sans_connexion": 6,
+            "ecart_moyen_entre_sessions_jours": 3.1,
+            "ecart_max_entre_sessions_jours": 6.8,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 1.33,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 1.08,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 0.45,
+                "score": 0.448
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 2.0,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 1.38,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 1.27,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 0.52,
+                "score": 0.522
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 0.17,
+                "score": 0.173
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 3.2,
+          "details": {
+            "messages_recents_a_lire": 708,
+            "messages_lus_dans_le_delai": 45,
+            "pct_lecture": 6.4,
+            "nb_questions": 15,
+            "questions_par_session": 0.88,
+            "nb_sollicitations": 6,
+            "nb_sollicitations_repondues": 0,
+            "pct_reponses_sollicitations": 0.0,
+            "nb_actions_hors_connexion": 180
+          }
+        },
+        "D": {
+          "valeur": 0.0,
+          "details": {
+            "nb_interlocuteurs": 0,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 0.0,
+            "interlocuteurs": {}
+          }
+        }
+      },
+      "rang": 16
+    },
+    {
+      "utilisateur": "adebeuckelaere",
+      "indicateur_decrochage": 66.6,
+      "niveau": 4,
+      "libelle": "Décrochage imminent",
+      "indices": {
+        "F": {
+          "valeur": 52.6,
+          "details": {
+            "nb_sessions": 36,
+            "nb_sessions_20min": 4,
+            "duree_moyenne_session_min": 4.1,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 4,
+            "nb_semaines_sans_connexion": 5,
+            "ecart_moyen_entre_sessions_jours": 1.6,
+            "ecart_max_entre_sessions_jours": 7.0,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 1.88,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 0.54,
+                "score": 0.54
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 0.91,
+                "score": 0.91
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 0.19,
+                "score": 0.188
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 1.16,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 0.95,
+                "score": 0.953
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 0.78,
+                "score": 0.775
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 1.12,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 1.08,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 21.1,
+          "details": {
+            "messages_recents_a_lire": 318,
+            "messages_lus_dans_le_delai": 67,
+            "pct_lecture": 21.1,
+            "nb_questions": 2,
+            "questions_par_session": 0.06,
+            "nb_sollicitations": 0,
+            "nb_sollicitations_repondues": 0,
+            "pct_reponses_sollicitations": null,
+            "nb_actions_hors_connexion": 181
+          }
+        },
+        "D": {
+          "valeur": 20.0,
+          "details": {
+            "nb_interlocuteurs": 1,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 6.2,
+            "interlocuteurs": {
+              "shernu": 2
+            }
+          }
+        }
+      },
+      "rang": 15
+    },
+    {
+      "utilisateur": "cevanen",
+      "indicateur_decrochage": 62.2,
+      "niveau": 4,
+      "libelle": "Décrochage imminent",
+      "indices": {
+        "F": {
+          "valeur": 41.4,
+          "details": {
+            "nb_sessions": 45,
+            "nb_sessions_20min": 8,
+            "duree_moyenne_session_min": 5.2,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 5,
+            "nb_semaines_sans_connexion": 8,
+            "ecart_moyen_entre_sessions_jours": 1.4,
+            "ecart_max_entre_sessions_jours": 8.6,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 5.23,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 2.86,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 1.0,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 0.0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 0.0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 1.0,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 0.0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 0.8,
+                "score": 0.795
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 2.4,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 10.9,
+          "details": {
+            "messages_recents_a_lire": 1057,
+            "messages_lus_dans_le_delai": 55,
+            "pct_lecture": 5.2,
+            "nb_questions": 13,
+            "questions_par_session": 0.29,
+            "nb_sollicitations": 6,
+            "nb_sollicitations_repondues": 1,
+            "pct_reponses_sollicitations": 16.7,
+            "nb_actions_hors_connexion": 272
+          }
+        },
+        "D": {
+          "valeur": 60.0,
+          "details": {
+            "nb_interlocuteurs": 3,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 18.8,
+            "interlocuteurs": {
+              "psalam": 4,
+              "cfroger": 3,
+              "shernu": 1
+            }
+          }
+        }
+      },
+      "rang": 14
+    },
+    {
+      "utilisateur": "psalam",
+      "indicateur_decrochage": 59.8,
+      "niveau": 3,
+      "libelle": "Décrochage menaçant",
+      "indices": {
+        "F": {
+          "valeur": 43.4,
+          "details": {
+            "nb_sessions": 36,
+            "nb_sessions_20min": 8,
+            "duree_moyenne_session_min": 4.9,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 5,
+            "nb_semaines_sans_connexion": 4,
+            "ecart_moyen_entre_sessions_jours": 1.7,
+            "ecart_max_entre_sessions_jours": 7.9,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 0.22,
+                "score": 0.22
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 2.33,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 3.56,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 1.11,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 1.0,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 1.4,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 0.51,
+                "score": 0.51
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 0.23,
+                "score": 0.227
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 0.11,
+                "score": 0.113
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 0.0,
+                "score": 0.002
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 16.0,
+          "details": {
+            "messages_recents_a_lire": 638,
+            "messages_lus_dans_le_delai": 45,
+            "pct_lecture": 7.1,
+            "nb_questions": 2,
+            "questions_par_session": 0.06,
+            "nb_sollicitations": 4,
+            "nb_sollicitations_repondues": 1,
+            "pct_reponses_sollicitations": 25.0,
+            "nb_actions_hors_connexion": 194
+          }
+        },
+        "D": {
+          "valeur": 60.0,
+          "details": {
+            "nb_interlocuteurs": 3,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 18.8,
+            "interlocuteurs": {
+              "cevanen": 5,
+              "shernu": 4,
+              "cfroger": 1
+            }
+          }
+        }
+      },
+      "rang": 13
+    },
+    {
+      "utilisateur": "cfroger",
+      "indicateur_decrochage": 53.1,
+      "niveau": 3,
+      "libelle": "Décrochage menaçant",
+      "indices": {
+        "F": {
+          "valeur": 54.6,
+          "details": {
+            "nb_sessions": 26,
+            "nb_sessions_20min": 7,
+            "duree_moyenne_session_min": 9.4,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 5,
+            "nb_semaines_sans_connexion": 6,
+            "ecart_moyen_entre_sessions_jours": 2.2,
+            "ecart_max_entre_sessions_jours": 8.9,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 3.87,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 0.89,
+                "score": 0.89
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 1.68,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 1.13,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 0.86,
+                "score": 0.858
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 0.9,
+                "score": 0.897
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 1.99,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 2.24,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 23.5,
+          "details": {
+            "messages_recents_a_lire": 191,
+            "messages_lus_dans_le_delai": 42,
+            "pct_lecture": 22.0,
+            "nb_questions": 8,
+            "questions_par_session": 0.31,
+            "nb_sollicitations": 4,
+            "nb_sollicitations_repondues": 1,
+            "pct_reponses_sollicitations": 25.0,
+            "nb_actions_hors_connexion": 208
+          }
+        },
+        "D": {
+          "valeur": 60.0,
+          "details": {
+            "nb_interlocuteurs": 3,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 18.8,
+            "interlocuteurs": {
+              "cevanen": 2,
+              "psalam": 1,
+              "shernu": 1
+            }
+          }
+        }
+      },
+      "rang": 12
+    },
+    {
+      "utilisateur": "cdejean",
+      "indicateur_decrochage": 50.7,
+      "niveau": 3,
+      "libelle": "Décrochage menaçant",
+      "indices": {
+        "F": {
+          "valeur": 66.2,
+          "details": {
+            "nb_sessions": 42,
+            "nb_sessions_20min": 11,
+            "duree_moyenne_session_min": 10.2,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 8,
+            "nb_semaines_sans_connexion": 3,
+            "ecart_moyen_entre_sessions_jours": 1.9,
+            "ecart_max_entre_sessions_jours": 9.0,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 1.0,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 0.13,
+                "score": 0.13
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 1.78,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 0.71,
+                "score": 0.712
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 0.42,
+                "score": 0.422
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 3.52,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 2.06,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 2.83,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 3.32,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 2.77,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 3.29,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 16.0,
+          "details": {
+            "messages_recents_a_lire": 940,
+            "messages_lus_dans_le_delai": 228,
+            "pct_lecture": 24.3,
+            "nb_questions": 3,
+            "questions_par_session": 0.07,
+            "nb_sollicitations": 13,
+            "nb_sollicitations_repondues": 1,
+            "pct_reponses_sollicitations": 7.7,
+            "nb_actions_hors_connexion": 564
+          }
+        },
+        "D": {
+          "valeur": 60.0,
+          "details": {
+            "nb_interlocuteurs": 3,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 18.8,
+            "interlocuteurs": {
+              "mdanet": 9,
+              "fdarriet": 6,
+              "jvasseur": 1
+            }
+          }
+        }
+      },
+      "rang": 11
+    },
+    {
+      "utilisateur": "tsoubrie",
+      "indicateur_decrochage": 45.9,
+      "niveau": 3,
+      "libelle": "Décrochage menaçant",
+      "indices": {
+        "F": {
+          "valeur": 56.7,
+          "details": {
+            "nb_sessions": 48,
+            "nb_sessions_20min": 15,
+            "duree_moyenne_session_min": 10.4,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 7,
+            "nb_semaines_sans_connexion": 6,
+            "ecart_moyen_entre_sessions_jours": 1.5,
+            "ecart_max_entre_sessions_jours": 17.4,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 1.06,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 3.45,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 3.17,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 1.67,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 4.34,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 4.53,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 3.58,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 0.93,
+                "score": 0.932
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 24.7,
+          "details": {
+            "messages_recents_a_lire": 1585,
+            "messages_lus_dans_le_delai": 316,
+            "pct_lecture": 19.9,
+            "nb_questions": 1,
+            "questions_par_session": 0.02,
+            "nb_sollicitations": 34,
+            "nb_sollicitations_repondues": 10,
+            "pct_reponses_sollicitations": 29.4,
+            "nb_actions_hors_connexion": 663
+          }
+        },
+        "D": {
+          "valeur": 80.0,
+          "details": {
+            "nb_interlocuteurs": 4,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 25.0,
+            "interlocuteurs": {
+              "ddaniaupotter": 21,
+              "tdelille": 10,
+              "gachort": 5,
+              "mwollenburger": 3
+            }
+          }
+        }
+      },
+      "rang": 10
+    },
+    {
+      "utilisateur": "mgodwod",
+      "indicateur_decrochage": 42.6,
+      "niveau": 3,
+      "libelle": "Décrochage menaçant",
+      "indices": {
+        "F": {
+          "valeur": 54.9,
+          "details": {
+            "nb_sessions": 77,
+            "nb_sessions_20min": 30,
+            "duree_moyenne_session_min": 14.7,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 7,
+            "nb_semaines_sans_connexion": 4,
+            "ecart_moyen_entre_sessions_jours": 1.1,
+            "ecart_max_entre_sessions_jours": 10.0,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 0.15,
+                "score": 0.147
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 1.08,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 0.24,
+                "score": 0.237
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 4.47,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 5.01,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 1.02,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 0.3,
+                "score": 0.3
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 4.89,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 16.5,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 12.44,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0.0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 38.2,
+          "details": {
+            "messages_recents_a_lire": 614,
+            "messages_lus_dans_le_delai": 255,
+            "pct_lecture": 41.5,
+            "nb_questions": 6,
+            "questions_par_session": 0.08,
+            "nb_sollicitations": 23,
+            "nb_sollicitations_repondues": 8,
+            "pct_reponses_sollicitations": 34.8,
+            "nb_actions_hors_connexion": 825
+          }
+        },
+        "D": {
+          "valeur": 80.0,
+          "details": {
+            "nb_interlocuteurs": 4,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 25.0,
+            "interlocuteurs": {
+              "fdarriet": 12,
+              "mdanet": 9,
+              "jvasseur": 7,
+              "cdejean": 1
+            }
+          }
+        }
+      },
+      "rang": 9
+    },
+    {
+      "utilisateur": "fdarriet",
+      "indicateur_decrochage": 36.5,
+      "niveau": 2,
+      "libelle": "Perte d'assiduité",
+      "indices": {
+        "F": {
+          "valeur": 78.6,
+          "details": {
+            "nb_sessions": 205,
+            "nb_sessions_20min": 72,
+            "duree_moyenne_session_min": 10.5,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 11,
+            "nb_semaines_sans_connexion": 3,
+            "ecart_moyen_entre_sessions_jours": 0.4,
+            "ecart_max_entre_sessions_jours": 4.8,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 0.0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 1.4,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 4.65,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 1.15,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 3.6,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 12.21,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 10.43,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 10.92,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 15.7,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 16.26,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 25.58,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 10.83,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 26.9,
+          "details": {
+            "messages_recents_a_lire": 1397,
+            "messages_lus_dans_le_delai": 242,
+            "pct_lecture": 17.3,
+            "nb_questions": 41,
+            "questions_par_session": 0.2,
+            "nb_sollicitations": 85,
+            "nb_sollicitations_repondues": 31,
+            "pct_reponses_sollicitations": 36.5,
+            "nb_actions_hors_connexion": 1621
+          }
+        },
+        "D": {
+          "valeur": 80.0,
+          "details": {
+            "nb_interlocuteurs": 4,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 25.0,
+            "interlocuteurs": {
+              "mdanet": 26,
+              "jvasseur": 23,
+              "mgodwod": 12,
+              "cdejean": 8
+            }
+          }
+        }
+      },
+      "rang": 8
+    },
+    {
+      "utilisateur": "mdanet",
+      "indicateur_decrochage": 32.2,
+      "niveau": 2,
+      "libelle": "Perte d'assiduité",
+      "indices": {
+        "F": {
+          "valeur": 64.8,
+          "details": {
+            "nb_sessions": 166,
+            "nb_sessions_20min": 49,
+            "duree_moyenne_session_min": 10.8,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 9,
+            "nb_semaines_sans_connexion": 3,
+            "ecart_moyen_entre_sessions_jours": 0.4,
+            "ecart_max_entre_sessions_jours": 5.1,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 0.0,
+                "score": 0.002
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 4.72,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 0.07,
+                "score": 0.075
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 1.38,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 6.83,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 4.7,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 6.62,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 8.06,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 9.34,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 20.61,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 12.02,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 39.7,
+          "details": {
+            "messages_recents_a_lire": 462,
+            "messages_lus_dans_le_delai": 248,
+            "pct_lecture": 53.7,
+            "nb_questions": 32,
+            "questions_par_session": 0.19,
+            "nb_sollicitations": 62,
+            "nb_sollicitations_repondues": 16,
+            "pct_reponses_sollicitations": 25.8,
+            "nb_actions_hors_connexion": 1425
+          }
+        },
+        "D": {
+          "valeur": 100.0,
+          "details": {
+            "nb_interlocuteurs": 5,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 31.2,
+            "interlocuteurs": {
+              "fdarriet": 42,
+              "jvasseur": 15,
+              "mgodwod": 5,
+              "cdejean": 2,
+              "mmay": 1
+            }
+          }
+        }
+      },
+      "rang": 7
+    },
+    {
+      "utilisateur": "mmay",
+      "indicateur_decrochage": 31.5,
+      "niveau": 2,
+      "libelle": "Perte d'assiduité",
+      "indices": {
+        "F": {
+          "valeur": 62.2,
+          "details": {
+            "nb_sessions": 160,
+            "nb_sessions_20min": 43,
+            "duree_moyenne_session_min": 8.8,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 8,
+            "nb_semaines_sans_connexion": 3,
+            "ecart_moyen_entre_sessions_jours": 0.6,
+            "ecart_max_entre_sessions_jours": 12.5,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 5.33,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 16.85,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 20.4,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 9.44,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 4.92,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 7.41,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 0.69,
+                "score": 0.692
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 0.01,
+                "score": 0.013
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 0.01,
+                "score": 0.005
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 1.14,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 2.5,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0.0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 45.3,
+          "details": {
+            "messages_recents_a_lire": 1771,
+            "messages_lus_dans_le_delai": 718,
+            "pct_lecture": 40.5,
+            "nb_questions": 7,
+            "questions_par_session": 0.04,
+            "nb_sollicitations": 50,
+            "nb_sollicitations_repondues": 25,
+            "pct_reponses_sollicitations": 50.0,
+            "nb_actions_hors_connexion": 1283
+          }
+        },
+        "D": {
+          "valeur": 100.0,
+          "details": {
+            "nb_interlocuteurs": 7,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 43.8,
+            "interlocuteurs": {
+              "tdelille": 30,
+              "gachort": 19,
+              "mwollenburger": 17,
+              "ddaniaupotter": 12,
+              "jvasseur": 10,
+              "mdanet": 4,
+              "fdarriet": 2
+            }
+          }
+        }
+      },
+      "rang": 6
+    },
+    {
+      "utilisateur": "jvasseur",
+      "indicateur_decrochage": 31.4,
+      "niveau": 2,
+      "libelle": "Perte d'assiduité",
+      "indices": {
+        "F": {
+          "valeur": 78.3,
+          "details": {
+            "nb_sessions": 195,
+            "nb_sessions_20min": 39,
+            "duree_moyenne_session_min": 6.9,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 10,
+            "nb_semaines_sans_connexion": 3,
+            "ecart_moyen_entre_sessions_jours": 0.4,
+            "ecart_max_entre_sessions_jours": 5.2,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 1.31,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 1.4,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 2.58,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 0.96,
+                "score": 0.957
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 7.47,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 2.86,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 2.78,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 9.45,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 7.2,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 17.25,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 13.28,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 24.4,
+          "details": {
+            "messages_recents_a_lire": 1518,
+            "messages_lus_dans_le_delai": 354,
+            "pct_lecture": 23.3,
+            "nb_questions": 10,
+            "questions_par_session": 0.05,
+            "nb_sollicitations": 51,
+            "nb_sollicitations_repondues": 13,
+            "pct_reponses_sollicitations": 25.5,
+            "nb_actions_hors_connexion": 1350
+          }
+        },
+        "D": {
+          "valeur": 100.0,
+          "details": {
+            "nb_interlocuteurs": 5,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 31.2,
+            "interlocuteurs": {
+              "fdarriet": 25,
+              "mdanet": 16,
+              "mgodwod": 6,
+              "mmay": 3,
+              "cdejean": 2
+            }
+          }
+        }
+      },
+      "rang": 5
+    },
+    {
+      "utilisateur": "ddaniaupotter",
+      "indicateur_decrochage": 21.5,
+      "niveau": 2,
+      "libelle": "Perte d'assiduité",
+      "indices": {
+        "F": {
+          "valeur": 85.0,
+          "details": {
+            "nb_sessions": 312,
+            "nb_sessions_20min": 123,
+            "duree_moyenne_session_min": 14.1,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 11,
+            "nb_semaines_sans_connexion": 2,
+            "ecart_moyen_entre_sessions_jours": 0.2,
+            "ecart_max_entre_sessions_jours": 10.4,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 5.58,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 24.47,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 19.01,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 17.22,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 11.08,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 28.86,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 23.35,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 21.49,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 9.46,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 2.04,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 0.9,
+                "score": 0.903
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 4.29,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 48.2,
+          "details": {
+            "messages_recents_a_lire": 1477,
+            "messages_lus_dans_le_delai": 1055,
+            "pct_lecture": 71.4,
+            "nb_questions": 68,
+            "questions_par_session": 0.22,
+            "nb_sollicitations": 312,
+            "nb_sollicitations_repondues": 78,
+            "pct_reponses_sollicitations": 25.0,
+            "nb_actions_hors_connexion": 3387
+          }
+        },
+        "D": {
+          "valeur": 100.0,
+          "details": {
+            "nb_interlocuteurs": 5,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 31.2,
+            "interlocuteurs": {
+              "mwollenburger": 92,
+              "tdelille": 85,
+              "gachort": 48,
+              "tsoubrie": 12,
+              "mmay": 4
+            }
+          }
+        }
+      },
+      "rang": 4
+    },
+    {
+      "utilisateur": "mwollenburger",
+      "indicateur_decrochage": 19.4,
+      "niveau": 1,
+      "libelle": "Pas de décrochage, élève sérieux",
+      "indices": {
+        "F": {
+          "valeur": 85.7,
+          "details": {
+            "nb_sessions": 317,
+            "nb_sessions_20min": 126,
+            "duree_moyenne_session_min": 14.1,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 12,
+            "nb_semaines_sans_connexion": 2,
+            "ecart_moyen_entre_sessions_jours": 0.2,
+            "ecart_max_entre_sessions_jours": 4.9,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 2.98,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 7.93,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 10.38,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 17.71,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 17.06,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 36.01,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 24.68,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 31.57,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 15.69,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 3.8,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 1.11,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 6.46,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 54.4,
+          "details": {
+            "messages_recents_a_lire": 1484,
+            "messages_lus_dans_le_delai": 1138,
+            "pct_lecture": 76.7,
+            "nb_questions": 27,
+            "questions_par_session": 0.09,
+            "nb_sollicitations": 218,
+            "nb_sollicitations_repondues": 70,
+            "pct_reponses_sollicitations": 32.1,
+            "nb_actions_hors_connexion": 3415
+          }
+        },
+        "D": {
+          "valeur": 100.0,
+          "details": {
+            "nb_interlocuteurs": 5,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 31.2,
+            "interlocuteurs": {
+              "ddaniaupotter": 124,
+              "tdelille": 94,
+              "gachort": 66,
+              "mmay": 5,
+              "tsoubrie": 4
+            }
+          }
+        }
+      },
+      "rang": 3
+    },
+    {
+      "utilisateur": "gachort",
+      "indicateur_decrochage": 19.0,
+      "niveau": 1,
+      "libelle": "Pas de décrochage, élève sérieux",
+      "indices": {
+        "F": {
+          "valeur": 85.7,
+          "details": {
+            "nb_sessions": 353,
+            "nb_sessions_20min": 119,
+            "duree_moyenne_session_min": 12.5,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 12,
+            "nb_semaines_sans_connexion": 2,
+            "ecart_moyen_entre_sessions_jours": 0.2,
+            "ecart_max_entre_sessions_jours": 6.6,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 3.44,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 13.25,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 23.99,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 11.03,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 12.49,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 34.19,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 22.91,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 26.78,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 11.97,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 3.11,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 2.02,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 3.56,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 55.6,
+          "details": {
+            "messages_recents_a_lire": 1426,
+            "messages_lus_dans_le_delai": 1145,
+            "pct_lecture": 80.3,
+            "nb_questions": 39,
+            "questions_par_session": 0.11,
+            "nb_sollicitations": 204,
+            "nb_sollicitations_repondues": 63,
+            "pct_reponses_sollicitations": 30.9,
+            "nb_actions_hors_connexion": 4437
+          }
+        },
+        "D": {
+          "valeur": 100.0,
+          "details": {
+            "nb_interlocuteurs": 5,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 31.2,
+            "interlocuteurs": {
+              "ddaniaupotter": 148,
+              "tdelille": 142,
+              "mwollenburger": 83,
+              "mmay": 13,
+              "tsoubrie": 8
+            }
+          }
+        }
+      },
+      "rang": 2
+    },
+    {
+      "utilisateur": "tdelille",
+      "indicateur_decrochage": 12.3,
+      "niveau": 1,
+      "libelle": "Pas de décrochage, élève sérieux",
+      "indices": {
+        "F": {
+          "valeur": 92.9,
+          "details": {
+            "nb_sessions": 516,
+            "nb_sessions_20min": 110,
+            "duree_moyenne_session_min": 7.9,
+            "nb_semaines_periode": 14,
+            "nb_semaines_objectif_atteint": 13,
+            "nb_semaines_sans_connexion": 1,
+            "ecart_moyen_entre_sessions_jours": 0.2,
+            "ecart_max_entre_sessions_jours": 4.9,
+            "semaines": [
+              {
+                "debut": "2009-02-09",
+                "sessions_equivalentes": 6.08,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-16",
+                "sessions_equivalentes": 25.31,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-02-23",
+                "sessions_equivalentes": 21.64,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-02",
+                "sessions_equivalentes": 19.15,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-09",
+                "sessions_equivalentes": 22.05,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-16",
+                "sessions_equivalentes": 39.69,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-23",
+                "sessions_equivalentes": 26.68,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-03-30",
+                "sessions_equivalentes": 25.3,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-06",
+                "sessions_equivalentes": 14.37,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-13",
+                "sessions_equivalentes": 6.84,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-20",
+                "sessions_equivalentes": 3.14,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-04-27",
+                "sessions_equivalentes": 8.53,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-05-04",
+                "sessions_equivalentes": 1.78,
+                "score": 1.0
+              },
+              {
+                "debut": "2009-05-11",
+                "sessions_equivalentes": 0,
+                "score": 0.0
+              }
+            ]
+          }
+        },
+        "R": {
+          "valeur": 68.6,
+          "details": {
+            "messages_recents_a_lire": 1373,
+            "messages_lus_dans_le_delai": 1115,
+            "pct_lecture": 81.2,
+            "nb_questions": 68,
+            "questions_par_session": 0.13,
+            "nb_sollicitations": 255,
+            "nb_sollicitations_repondues": 143,
+            "pct_reponses_sollicitations": 56.1,
+            "nb_actions_hors_connexion": 4468
+          }
+        },
+        "D": {
+          "valeur": 100.0,
+          "details": {
+            "nb_interlocuteurs": 6,
+            "seuil_attendu": 5,
+            "pct_classe_touchee": 37.5,
+            "interlocuteurs": {
+              "ddaniaupotter": 251,
+              "gachort": 185,
+              "mwollenburger": 146,
+              "mmay": 54,
+              "tsoubrie": 27,
+              "mdanet": 2
+            }
+          }
+        }
+      },
+      "rang": 1
+    }
+  ]
+>>>>>>> 99723265361b40f10aea823b03b50d7ab32a573d
 }
